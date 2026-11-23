@@ -72,10 +72,14 @@ En quoi cette situation diffère-t-elle de la race condition de l'atelier 9 ?
 
 ### Passage à l'échelle
 
-Exécutez `MainGrandeEchelleRouteurs` (fourni) : au premier lancement, il génère 20 fichiers routeurs de 50 000 accès dans `logs-routeurs/`, puis compare la fusion séquentielle (Question 3) et la fusion asynchrone (Question 5) — mêmes estimations, temps affichés.
+Exécutez `MainGrandeEchelleRouteurs` (fourni) : au premier lancement, il génère 20 fichiers routeurs de 50 000 accès dans `logs-routeurs/`, puis compare la fusion séquentielle (Question 3) et la fusion asynchrone (Question 5) — mêmes estimations, temps affichés. La comparaison est faite deux fois : d'abord avec une lecture normale sur le disque, puis avec une attente de 100 ms à chaque lecture de fichier (classe `LecteurLogsLent` du programme, qui simule un disque lent ou un serveur distant).
 
 **Question 8** :
-Comparez les deux estimations et les deux temps affichés. Pourquoi les estimations sont-elles identiques, et pourquoi la version asynchrone est-elle nettement plus rapide alors que le travail total effectué est exactement le même ?
+Comparez les estimations et les temps affichés.
+
+1. Pourquoi les estimations sont-elles toutes identiques ?
+2. **Comparaison 1**, lecture normale : de combien la version asynchrone est-elle plus rapide (si elle l'est) ? Relancez le programme deux ou trois fois. Pourquoi ne va-t-elle pas 20 fois plus vite, alors qu'il y a 20 routeurs ?
+3. **Comparaison 2**, 100 ms d'attente par fichier : comment le temps de chacune des deux versions évolue-t-il par rapport à la comparaison 1 ? Pourquoi l'attente pèse-t-elle bien moins sur la version asynchrone ?
 
 ## Parties optionnelles
 

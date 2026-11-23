@@ -81,7 +81,12 @@ Complétez `estimerPlusieursDossiersAsync(List<String> dossiers, Hasher)` : pour
 **Question 8** :
 Complétez `estimerPlusieursDossiersSequentiellement(List<String> dossiers, Hasher)` : même résultat que la Question 7 (une estimation par dossier, dans l'ordre), mais en traitant les dossiers **un par un**, en appelant `join` sur chaque dossier avant de passer au suivant (`estimerDepuisDossierAsync(...).join()` dans une boucle) — aucun parallélisme ici, c'est la version de référence.
 
-Exécutez à nouveau `Main` (mis à jour) : il compare le temps total des deux versions sur plusieurs dossiers (`logs/` réutilisé plusieurs fois pour la démonstration) et affiche les deux durées. Le temps séquentiel est-il proche de la somme des temps individuels ? Et le temps parallèle ?
+Exécutez à nouveau `Main` : sa fin compare déjà le temps total des deux versions sur plusieurs dossiers (`logs/` réutilisé plusieurs fois pour la démonstration), deux fois.
+
+1. **Comparaison 1**, lecture normale sur le disque : quel écart observez-vous entre le temps séquentiel et le temps parallèle ? Relancez `Main` deux ou trois fois : l'écart est-il stable ? Comment l'expliquer, compte tenu de la taille des fichiers de `logs/` et du nombre de processeurs affiché ?
+2. **Comparaison 2**, même analyse, mais chaque lecture de fichier attend 100 ms (classe `LecteurLogsLent` de `Main`, qui simule un disque lent ou un serveur distant) : le temps séquentiel est-il proche de la somme des temps de chaque dossier ? Et le temps parallèle ? Pourquoi le gain est-il cette fois net, même sur une machine qui n'a qu'un seul processeur ?
+
+Réponses dans [`10A_reponses-observations.md`](10A_reponses-observations.md) : réfléchissez (et testez !) avant de la consulter.
 
 ---
 

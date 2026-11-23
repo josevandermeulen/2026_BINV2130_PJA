@@ -137,7 +137,7 @@ C'est cette propriété que la séance 2 exploite, avec un estimateur par routeu
 
 ## Rappel : CompletableFuture
 
-Les trois briques utilisées dans cette séance :
+Les trois briques de base :
 
 ```java
 // démarrer un traitement dans un autre thread, qui produira une valeur plus tard
@@ -149,6 +149,30 @@ CompletableFuture<Long> estimation = future.thenApply(acces -> estimer(acces));
 // bloquer et récupérer la valeur — uniquement quand on en a vraiment besoin
 Long valeur = estimation.join();
 ```
+
+Trois autres méthodes, vues dans la [théorie de l'atelier 9, séance 2](../../../09-threads-completablefuture/02-seance2/AJ_atelier09_seance2/09B_1_theorie.md), servent dans la suite des exercices (Questions 5 à 7) :
+
+```java
+// remplacer une erreur par une valeur de repli : la future ne se termine plus en erreur
+CompletableFuture<Long> sure = estimation.exceptionally(erreur -> 0L);
+
+// attendre DEUX futures lancées en parallèle, puis combiner leurs deux résultats
+CompletableFuture<List<Acces>> f1 = CompletableFuture.supplyAsync(() -> chargerLesAcces());
+CompletableFuture<List<Acces>> f2 = CompletableFuture.supplyAsync(() -> chargerDautresAcces());
+CompletableFuture<Integer> total = f1.thenCombine(f2, (acces1, acces2) -> acces1.size() + acces2.size());
+
+// attendre TOUTE une liste de futures, puis récupérer leurs résultats dans l'ordre
+List<CompletableFuture<Long>> futures = List.of(estimation1, estimation2, estimation3);
+CompletableFuture<List<Long>> toutes = CompletableFuture
+        .allOf(futures.toArray(new CompletableFuture[0]))           // CompletableFuture<Void> : « tout est fini »
+        .thenApply(v -> futures.stream().map(CompletableFuture::join).toList());
+```
+
+Quelques remarques :
+
+- `thenCombine` reçoit **une autre future** et une lambda à **deux** paramètres : le résultat de chacune des deux futures.
+- `allOf` attend un **tableau** de futures : `toArray(new CompletableFuture[0])` convertit la liste. Il renvoie un `CompletableFuture<Void>`, qui signale seulement que tout est fini, sans porter de résultat.
+- Le `join` à l'intérieur du `thenApply` ne bloque pas : quand cette lambda s'exécute, `allOf` garantit que toutes les futures sont déjà terminées.
 
 Deux pièges à garder en tête :
 
@@ -164,6 +188,8 @@ Le schéma de cette séance est une simple **chaîne** :
 ```
 supplyAsync(charger les accès) ──thenApply──> estimer les IP uniques ──join──> résultat
 ```
+
+Les dernières questions élargissent ce schéma : deux chargements en parallèle réunis par `thenCombine`, puis plusieurs dossiers en parallèle attendus avec `allOf`.
 
 L'estimation elle-même reste celle décrite plus haut, avec les classes fournies `HyperLogLog`, `Hasher` et `AnalyseIp`. Seule la façon de **lancer** le traitement change.
 

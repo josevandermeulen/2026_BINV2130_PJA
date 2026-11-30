@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Mini framework de tests inspiré de JUnit.
  *
- * Question 9 (examen de septembre) : compléter les 6 blocs TODO dans la méthode run().
+ * Question 10 (examen de septembre) : compléter les 6 blocs TODO dans la méthode run().
  */
 public class TestRunner {
 
@@ -21,33 +21,33 @@ public class TestRunner {
     public List<TestResult> run(Class<?> testClass) throws Exception {
         List<TestResult> results = new ArrayList<>();
 
-        // TODO Question 9 (étape 1) — Créer une instance de testClass via son constructeur sans argument.
+        // TODO Question 10 (étape 1) — Créer une instance de testClass via son constructeur sans argument.
         //           Remplacer null par l'instance.
         Object instance = null;
 
-        // TODO Question 9 (étape 2) — Récupérer toutes les méthodes déclarées de testClass.
+        // TODO Question 10 (étape 2) — Récupérer toutes les méthodes déclarées de testClass.
         //           Remplacez null par un tableau contenant les méthodes déclarées
         Method[] methods = null;
 
         for (Method method : methods) {
 
-            // TODO Question 9 (étape 3) — Vérifiez la présence de l'annotation @Test sur method.
+            // TODO Question 10 (étape 3) — Vérifiez la présence de l'annotation @Test sur method.
             //            Remplacez false par un boolean indiquant si l'annotation est présente.
             if (false) {
 
-                // TODO Question 9 (étape 4) — Lire le champ description de l'annotation @Test.
+                // TODO Question 10 (étape 4) — Lire le champ description de l'annotation @Test.
                 //            Remplacez "" par la description lue depuis l'annotation.
                 String description = "";
 
                 try {
-                    // TODO Question 9 (étape 5) ci-dessous.
+                    // TODO Question 10 (étape 5) ci-dessous.
                     invoque(method, instance);
 
                     // Si on arrive ici sans exception, le test a réussi.
                     results.add(new TestResult(method.getName(), description, true, null));
 
                 } catch (InvocationTargetException e) {
-                    // TODO Question 9 (étape 6) — Le corps du test a levé une exception (test échoué).
+                    // TODO Question 10 (étape 6) — Le corps du test a levé une exception (test échoué).
                     //           e.getCause() contient l'exception originale du test.
                     //           Ajoutez ici un TestResult avec passed=false et le message de la cause.
 
@@ -65,7 +65,7 @@ public class TestRunner {
     }
 
     /**
-     * TODO Question 9 (étape 5) — Invoquer method sur instance via la Reflection.
+     * TODO Question 10 (étape 5) — Invoquer method sur instance via la Reflection.
      *           Remplacez le corps de cette méthode par une seule ligne :
      *           method.invoke(instance)
      *
@@ -79,7 +79,7 @@ public class TestRunner {
      */
     private void invoque(Method method, Object instance)
             throws InvocationTargetException, IllegalAccessException {
-        throw new UnsupportedOperationException("TODO Question 9 (étape 5) : implémenter l'invocation Reflection");
+        throw new UnsupportedOperationException("TODO Question 10 (étape 5) : implémenter l'invocation Reflection");
     }
 
     // -------------------------------------------------------------------------

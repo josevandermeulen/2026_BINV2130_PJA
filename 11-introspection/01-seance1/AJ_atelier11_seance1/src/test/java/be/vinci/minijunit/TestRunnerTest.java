@@ -181,8 +181,8 @@ class TestRunnerTest {
     }
 
     @Nested
-    @DisplayName("Question 10 (optionnelle) : @TestDesactive")
-    class Question10 {
+    @DisplayName("Question 9 (optionnelle) : @TestDesactive")
+    class Question9 {
 
         @Test
         void rapporteeIgnoreeSansEtreInvoquee() {

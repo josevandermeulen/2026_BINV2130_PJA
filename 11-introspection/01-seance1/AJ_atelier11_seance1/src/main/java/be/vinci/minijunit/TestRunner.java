@@ -48,7 +48,7 @@ public class TestRunner {
         //  le nom de la méthode
         // TODO Question 7 : si la méthode porte @Repeter, l'invoquer fois fois — une
         //  NOUVELLE instance par répétition, un ResultatTest par répétition
-        // TODO Question 10 (optionnelle) : si la méthode porte @TestDesactive, ne pas
+        // TODO Question 9 (optionnelle) : si la méthode porte @TestDesactive, ne pas
         //  l'invoquer : ajouter directement un ResultatTest au statut IGNORE (message null)
         throw new UnsupportedOperationException("À implémenter");
     }

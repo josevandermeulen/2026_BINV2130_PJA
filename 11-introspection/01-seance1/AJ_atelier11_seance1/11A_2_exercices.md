@@ -66,14 +66,14 @@ Complétez `executerTests(Class<?>)` : pour chaque méthode de test trouvée à 
 3. `ERREUR` pour toute autre exception.
 
 **Question 4** :
-Exécutez ensuite [`Main`](src/main/java/be/vinci/main/Main.java) (package `be.vinci.main`) (fourni) : il lance votre `TestRunner` sur `CalculatriceTest`, la classe de tests écrite pour le mini-JUnit. Les trois tests doivent réussir... alors qu'aucune ligne de votre code ne mentionne `CalculatriceTest` ni ses méthodes. Qu'est-ce qui a permis cela ?
+Exécutez ensuite [`Main`](src/main/java/be/vinci/main/Main.java) (package `be.vinci.main`) (fourni) : il lance votre `TestRunner` sur `CalculatriceTest`, la classe de tests écrite pour le mini-JUnit. À ce stade, les trois tests sont en `ERREUR` (une `NullPointerException`) : c'est normal, la méthode `@AvantChaqueTest` qui initialise l'attribut `calculatrice` n'est pas encore appelée par votre `TestRunner` — ce sera l'objet de la Question 5, après laquelle les trois tests réussiront. Mais remarquez que les trois méthodes ont bien été trouvées et exécutées, alors qu'aucune ligne de votre code ne mentionne `CalculatriceTest` ni ses méthodes. Qu'est-ce qui a permis cela ?
 
 Réponses aux Questions 4 et 8 dans [`11A_reponses-observations.md`](11A_reponses-observations.md) : réfléchissez (et testez !) avant de les consulter.
 
 ### `@AvantChaqueTest` : préparer chaque test
 
 **Question 5** :
-L'annotation `AvantChaqueTest` (fournie, équivalent de `@BeforeEach`) marque une méthode de préparation. Modifiez `executerTests` pour qu'avant chaque test, la ou les méthodes annotées `@AvantChaqueTest` de la classe soient invoquées sur l'instance fraîchement créée — regardez `CalculatriceTest` : c'est ainsi que son attribut `calculatrice` est initialisé avant chaque test.
+L'annotation `AvantChaqueTest` (fournie, équivalent de `@BeforeEach`) marque une méthode de préparation. Modifiez `executerTests` pour qu'avant chaque test, la ou les méthodes annotées `@AvantChaqueTest` de la classe soient invoquées sur l'instance fraîchement créée — regardez `CalculatriceTest` : c'est ainsi que son attribut `calculatrice` est initialisé avant chaque test. Relancez `Main` : les trois tests réussissent maintenant.
 
 ### `@Affichage` : un libellé dans le rapport
 
@@ -90,16 +90,21 @@ Regardez la classe de tests factice `ExempleTestsAvecRepetition` : son test incr
 
 ## Parties optionnelles
 
+### `@TestDesactive` : ignorer un test
+
+**Question 9** :
+L'annotation `TestDesactive` (fournie, équivalent de `@Disabled`) désactive une méthode de test. Modifiez `executerTests` (package `be.vinci.minijunit`) pour qu'une méthode annotée `@TestDesactive` ne soit **jamais invoquée** : elle apparaît dans le rapport avec le statut `IGNORE` (message `null`), et le compteur « ignorés » du rapport en tient compte. La classe de tests factice `ExempleTestsAvecDesactive` vérifie que la méthode désactivée n'est pas exécutée : elle lancerait une exception si elle l'était.
+
 ### Question d'examen : mini framework de tests
 
 La question suivante est issue de l'examen de septembre 2026 (question « Introspection - Mini Framework de Tests », 8 points, ± 40 minutes). Elle se fait dans un nouveau package `be.vinci.minitest`, indépendant du mini-JUnit ci-dessus : un mini framework de tests similaire, mais avec ses propres classes.
 
 Les classes `Test` (l'annotation), `TestResult`, `SampleTests` et `Main` (package `be.vinci.minitest`) vous sont fournies telles quelles. Votre travail porte uniquement sur [`TestRunner`](src/main/java/be/vinci/minitest/TestRunner.java) (package `be.vinci.minitest`) — ne confondez pas avec le `TestRunner` du mini-JUnit ci-dessus, dans un package différent.
 
-**Question 9** :
+**Question 10** :
 Complétez la méthode `run(Class<?> testClass)` de `TestRunner` : elle instancie la classe reçue en paramètre via son constructeur sans argument, découvre toutes les méthodes annotées `@Test`, invoque chacune d'elles, capture les exceptions pour distinguer succès et échec — `invoke` emballe l'exception du test dans une `InvocationTargetException`, l'exception d'origine est dans `getCause` ; reprenez son message dans le `TestResult` — et renvoie la liste des `TestResult` obtenus, un par méthode `@Test` trouvée.
 
-Les six blocs à compléter sont balisés par des commentaires `TODO Question 9 (étape 1)` à `(étape 6)` dans `run` et dans la méthode privée `invoque` (appelée depuis `run`). Vérifiez votre implémentation en lançant le `main` de `Main` (package `be.vinci.minitest`) et en comparant la sortie avec celle ci-dessous (l'ordre des tests peut varier, la réflexion ne garantit pas l'ordre de `getDeclaredMethods`) :
+Les six blocs à compléter sont balisés par des commentaires `TODO Question 10 (étape 1)` à `(étape 6)` dans `run` et dans la méthode privée `invoque` (appelée depuis `run`). Vérifiez votre implémentation en lançant le `main` de `Main` (package `be.vinci.minitest`) et en comparant la sortie avec celle ci-dessous (l'ordre des tests peut varier, la réflexion ne garantit pas l'ordre de `getDeclaredMethods`) :
 
 ```
 === Rapport de Tests : SampleTests ===
@@ -112,11 +117,6 @@ Les six blocs à compléter sont balisés par des commentaires `TODO Question 9 
 
 Résultat : 3 réussi(s), 1 échoué(s), 4 au total
 ```
-
-### `@TestDesactive` : ignorer un test
-
-**Question 10** :
-L'annotation `TestDesactive` (fournie, équivalent de `@Disabled`) désactive une méthode de test. Modifiez `executerTests` (package `be.vinci.minijunit`) pour qu'une méthode annotée `@TestDesactive` ne soit **jamais invoquée** : elle apparaît dans le rapport avec le statut `IGNORE` (message `null`), et le compteur « ignorés » du rapport en tient compte. La classe de tests factice `ExempleTestsAvecDesactive` vérifie que la méthode désactivée n'est pas exécutée : elle lancerait une exception si elle l'était.
 
 ---
 

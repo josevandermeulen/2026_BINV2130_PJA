@@ -14,12 +14,12 @@
 
 ## Introduction
 
-La théorie sur l'introspection a été vue en cours de Concepts Orientés Objet et ne sera pas détaillée ici. Cependant, n'hésitez pas à utiliser également les ressources à votre disposition, à savoir :
+L'essentiel de la théorie est dans les vidéos ci-dessus. Cette fiche n'en reprend que les briques utilisées dans l'exercice : inspecter une classe, invoquer une méthode dynamiquement, instancier un objet et créer une annotation personnalisée.
 
-1. La javadoc officielle : https://docs.oracle.com/javase/17/docs/api/java/lang/reflect/package-summary.html
-2. Les guides techniques fournis par Oracle : https://www.oracle.com/technical-resources/articles/java/javareflection.html
+Pour aller plus loin :
 
-Les rappels ci-dessous se limitent aux briques utilisées dans l'exercice : inspecter une classe, invoquer une méthode dynamiquement, instancier un objet, et créer une annotation personnalisée.
+1. La Javadoc du package `java.lang.reflect` : https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/reflect/package-summary.html
+2. Le tutoriel d'Oracle consacré à la réflexion : https://docs.oracle.com/javase/tutorial/reflect/
 
 ## Rappels de réflexion
 

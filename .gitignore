@@ -40,3 +40,6 @@ _youtube/*.mov
 # de la commission, à la racine de _revision-programme, est versionnée avec
 # les réponses des deux UE (choix de l'utilisateur, 13/10/2026).
 _revision-programme/BINV2140/
+# Données nominatives (aménagements d'examen, listes d'étudiants…) : jamais
+# versionnées ni synchronisées vers le dépôt public.
+/_prive/

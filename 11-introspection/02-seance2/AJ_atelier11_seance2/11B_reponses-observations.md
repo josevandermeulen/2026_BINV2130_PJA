@@ -1,14 +1,14 @@
 # Atelier 11 – séance 2 : réponses aux questions d'observation
 
-Ce document reprend les questions de réflexion (Questions 6 et 7) de la fiche d'exercices avec leur réponse. Réfléchissez et testez avant de le consulter.
+Ce document reprend les questions de réflexion (Questions 7 et 8) de la fiche d'exercices avec leur réponse. Réfléchissez et testez avant de le consulter.
 
-## Question 6 : pourquoi `setAccessible(true)` ?
+## Question 7 : pourquoi `setAccessible(true)` ?
 
 Les champs d'`Etudiant` sont `private` : sans `setAccessible(true)`, `field.get` lance une `IllegalAccessException` — la réflexion respecte par défaut les modificateurs d'accès. L'appel `setAccessible(true)` désactive ce contrôle pour ce `Field` et permet la lecture depuis l'extérieur de la classe.
 
 Ce qu'il faut en déduire : l'encapsulation est une protection **à la compilation**, pas une barrière de sécurité à l'exécution. Un code qui a accès à la réflexion peut lire (et écrire) les champs privés de vos objets. C'est précisément ce qui permet aux frameworks (validation, JPA, sérialisation JSON, injection de dépendances...) de travailler avec vos classes sans exiger de getters publics — mais c'est aussi pourquoi `private` ne suffit jamais à protéger un secret.
 
-## Question 7 : le lien avec `Util.checkObject` et Jakarta Bean Validation
+## Question 8 : le lien avec `Util.checkObject` et Jakarta Bean Validation
 
 Depuis le début du quadrimestre, vos constructeurs valident leurs paramètres **impérativement** : ils appellent `Util.checkObject(nom)`, `Util.checkString(matricule)`... au moment précis où l'objet est construit, et chaque règle est une ligne de code dans le constructeur.
 

@@ -2,15 +2,16 @@
 
 ## Objectif
 
-L'objectif de cette séance est de construire un **mini validateur d'objets par annotations** — le cœur de Jakarta Bean Validation : des annotations posées sur les champs d'une classe (`@NonNul`, `@LongueurMin`) déclarent les contraintes, et un [`Validateur`](src/main/java/be/vinci/validation/Validateur.java) (package `be.vinci.validation`) découvre ces champs par réflexion, lit leur valeur et rapporte chaque contrainte enfreinte. Après la réflexion sur les méthodes en séance 1, c'est la réflexion sur les **champs** : `getDeclaredFields`, `setAccessible`, `Field.get`.
+L'objectif de cette séance est de construire un **mini validateur d'objets par annotations** — le cœur de Jakarta Bean Validation : des annotations posées sur les champs d'une classe (`@NonNul`, `@LongueurMin`) déclarent les contraintes, et un [`Validateur`](src/main/java/be/vinci/validation/Validateur.java) (package `be.vinci.validation`) découvre ces champs par réflexion, lit leur valeur et rapporte chaque contrainte enfreinte ; il complète aussi les champs laissés vides en **écrivant** dedans. Après la réflexion sur les méthodes en séance 1, c'est la réflexion sur les **champs** : `getDeclaredFields`, `setAccessible`, `Field.get`, `Field.set`.
 
 ## Concepts
 
 1. Réflexion sur les champs (`getDeclaredFields`, `Field.get`)
 2. Accès aux champs privés (`setAccessible`) et limites de l'encapsulation
-3. Annotations ciblant les champs (`ElementType.FIELD`)
-4. Annotations à élément (`getAnnotation`, lecture de la valeur)
-5. Validation déclarative (le principe de Jakarta Bean Validation)
+3. Écriture dans un champ (`Field.set`)
+4. Annotations ciblant les champs (`ElementType.FIELD`)
+5. Annotations à élément (`getAnnotation`, lecture de la valeur)
+6. Validation déclarative (le principe de Jakarta Bean Validation)
 
 ## Vidéos
 
@@ -36,7 +37,7 @@ private final String nom;
 
 et votre `Validateur` les fait respecter : il découvre par réflexion les champs annotés, lit leur valeur (privée !) et produit un [`RapportValidation`](src/main/java/be/vinci/validation/RapportValidation.java) listant chaque [`Violation`](src/main/java/be/vinci/validation/Violation.java).
 
-Cette séance est un projet **indépendant** de la séance 1 — rien à copier, tout le matériel est dans `AJ_atelier11_seance2/`. Les annotations [`LongueurMin`](src/main/java/be/vinci/validation/LongueurMin.java), [`Positif`](src/main/java/be/vinci/validation/Positif.java) et [`Valide`](src/main/java/be/vinci/validation/Valide.java) sont fournies complètes (comme en séance 1, votre travail porte sur leur prise en charge dans le `Validateur`, pas sur leur déclaration) ; seule [`NonNul`](src/main/java/be/vinci/validation/NonNul.java) arrive sans ses méta-annotations. `Violation` et `RapportValidation` (la structure du rapport), la classe [`Adresse`](src/main/java/be/vinci/domaine/Adresse.java) (package `be.vinci.domaine`) et un [`Main`](src/main/java/be/vinci/main/Main.java) (package `be.vinci.main`) de démonstration sont également fournis. Chaque question est vérifiée par les tests JUnit fournis ([`ValidateurTest`](src/test/java/be/vinci/validation/ValidateurTest.java)).
+Cette séance est un projet **indépendant** de la séance 1 — rien à copier, tout le matériel est dans `AJ_atelier11_seance2/`. Les annotations [`LongueurMin`](src/main/java/be/vinci/validation/LongueurMin.java), [`ValeurParDefaut`](src/main/java/be/vinci/validation/ValeurParDefaut.java), [`Positif`](src/main/java/be/vinci/validation/Positif.java) et [`Valide`](src/main/java/be/vinci/validation/Valide.java) sont fournies complètes (comme en séance 1, votre travail porte sur leur prise en charge dans le `Validateur`, pas sur leur déclaration) ; seule [`NonNul`](src/main/java/be/vinci/validation/NonNul.java) arrive sans ses méta-annotations. `Violation` et `RapportValidation` (la structure du rapport), la classe [`Adresse`](src/main/java/be/vinci/domaine/Adresse.java) (package `be.vinci.domaine`) et un [`Main`](src/main/java/be/vinci/main/Main.java) (package `be.vinci.main`) de démonstration sont également fournis. Chaque question est vérifiée par les tests JUnit fournis ([`ValidateurTest`](src/test/java/be/vinci/validation/ValidateurTest.java)).
 
 ### Consignes
 
@@ -70,28 +71,33 @@ Complétez `validerLongueurMin(Object)` : l'annotation `LongueurMin` porte un é
 ### Valider un objet complet
 
 **Question 5** :
-Complétez `valider(Object)` : elle renvoie un `RapportValidation` agrégeant **toutes** les violations de l'objet (`ajouterToutes`) — celles de la Question 3 et celles de la Question 4 (puis celles des Questions 8 et 9 si vous faites les parties optionnelles). Exécutez ensuite le `Main` fourni : il valide un étudiant correct puis un étudiant fautif et affiche les deux rapports.
+Complétez `valider(Object)` : elle renvoie un `RapportValidation` agrégeant **toutes** les violations de l'objet (`ajouterToutes`) — celles de la Question 3 et celles de la Question 4 (puis celles des Questions 9 et 10 si vous faites les parties optionnelles). Exécutez ensuite le `Main` fourni : il valide un étudiant correct puis un étudiant fautif et affiche les deux rapports.
+
+### Écrire dans les champs
+
+**Question 6** :
+Jusqu'ici, le validateur ne fait que **lire** les champs ; la réflexion permet aussi de les **modifier**, avec `champ.set(objet, valeur)` (voir la théorie). L'annotation `ValeurParDefaut` (fournie) porte un élément `String valeur` ; dans `Etudiant`, le champ `section` la porte. Complétez `appliquerValeursParDefaut(Object)` : pour chaque champ `@ValeurParDefaut` dont la valeur est nulle, écrivez-y la valeur de l'annotation ; un champ déjà rempli n'est pas modifié. Comme pour la lecture, le champ est privé : appelez `setAccessible(true)` avant `champ.set`. Relancez le `Main` : l'étudiant créé sans section reçoit la section par défaut.
 
 ### Observations
 
-**Question 6** :
+**Question 7** :
 Retirez (temporairement) l'appel `setAccessible(true)` de votre Question 3 et relancez les tests : que se passe-t-il ? Pourquoi cet appel est-il nécessaire, et qu'en déduisez-vous sur ce que `private` protège — et ne protège pas — face à la réflexion ?
 
-**Question 7** :
-Comparez ce validateur au `Util.checkObject`/`checkString` que vos constructeurs appellent depuis l'atelier 1 : qu'est-ce qui change dans la façon d'exprimer la règle ? Cherchez « Jakarta Bean Validation » (`@NotNull`, `@Size`) : que reconnaissez-vous ?
+**Question 8** :
+Ce que vous venez de construire s'appelle la **validation déclarative** : la règle est déclarée sur le champ par une annotation, et un mécanisme générique la vérifie pour n'importe quelle classe. C'est le principe du framework standard de Java, **Jakarta Bean Validation**. Comparez ce validateur au `Util.checkObject`/`checkString` que vos constructeurs appellent depuis l'atelier 1 : qu'est-ce qui change dans la façon d'exprimer la règle ?
 
-Réponses aux Questions 6 et 7 dans [`11B_reponses-observations.md`](11B_reponses-observations.md) : réfléchissez (et testez !) avant de les consulter.
+Réponses aux Questions 7 et 8 dans [`11B_reponses-observations.md`](11B_reponses-observations.md) : réfléchissez (et testez !) avant de les consulter.
 
 ## Parties optionnelles
 
 ### `@Positif`
 
-**Question 8** :
+**Question 9** :
 Complétez `validerPositif(Object)` : l'annotation `Positif` (fournie) marque un champ numérique dont la valeur doit être strictement positive. Pour chaque champ `@Positif` dont la valeur est un `Number`, ajoutez une `Violation` si `doubleValue()` n'est pas strictement positive — rappel de la théorie : pour un champ `int`, `champ.get` renvoie un `Integer`, qui est un `Number`. N'oubliez pas de raccorder cette validation à `valider` (Question 5).
 
 ### `@Valide`
 
-**Question 9** :
+**Question 10** :
 Complétez `validerRecursivement(Object)` : l'annotation `Valide` (fournie) marque un champ objet à valider **récursivement** — dans `Etudiant`, le champ `adresse` la porte, et `Adresse` déclare ses propres contraintes. Pour chaque champ `@Valide` non nul, validez l'objet référencé (avec `valider`) et rapportez ses violations en préfixant leur champ du nom du champ porteur (par exemple `adresse.rue`). Un champ `@Valide` nul n'est pas validé récursivement — le signaler est l'affaire de `@NonNul`. Raccordez cette validation à `valider`, et observez le rapport de l'étudiant fautif du `Main` : la rue manquante de son adresse doit maintenant apparaître.
 
 ---

@@ -64,8 +64,21 @@ public class Validateur {
     public RapportValidation valider(Object objet) {
         // TODO Question 5 : renvoyer un RapportValidation agrégeant toutes les
         //  violations de l'objet (ajouterToutes) : @NonNul (Question 3),
-        //  @LongueurMin (Question 4) — puis @Positif (Question 8) et @Valide
-        //  (Question 9) si vous faites les parties optionnelles
+        //  @LongueurMin (Question 4) — puis @Positif (Question 9) et @Valide
+        //  (Question 10) si vous faites les parties optionnelles
+        throw new UnsupportedOperationException("À implémenter");
+    }
+
+    /**
+     * Remplit les champs annotés « valeur par défaut » restés nuls avec la valeur de leur
+     * annotation.
+     *
+     * @param objet l'objet à compléter
+     */
+    public void appliquerValeursParDefaut(Object objet) {
+        // TODO Question 6 : pour chaque champ @ValeurParDefaut dont la valeur est nulle,
+        //  y écrire la valeur de l'annotation — le champ est privé : setAccessible(true)
+        //  avant field.set(objet, valeur)
         throw new UnsupportedOperationException("À implémenter");
     }
 
@@ -76,7 +89,7 @@ public class Validateur {
      * @return les violations relevées, vide si aucune
      */
     public List<Violation> validerPositif(Object objet) {
-        // TODO Question 8 (optionnelle) : pour chaque champ @Positif dont la valeur
+        // TODO Question 9 (optionnelle) : pour chaque champ @Positif dont la valeur
         //  est un Number, ajouter une Violation si doubleValue() n'est pas
         //  strictement positive
         throw new UnsupportedOperationException("À implémenter");
@@ -92,7 +105,7 @@ public class Validateur {
      * @return les violations relevées dans les objets imbriqués, vide si aucune
      */
     public List<Violation> validerRecursivement(Object objet) {
-        // TODO Question 9 (optionnelle) : pour chaque champ @Valide non nul, valider
+        // TODO Question 10 (optionnelle) : pour chaque champ @Valide non nul, valider
         //  récursivement l'objet référencé (valider) et rapporter ses violations en
         //  préfixant leur champ du nom du champ porteur (par exemple adresse.rue)
         throw new UnsupportedOperationException("À implémenter");

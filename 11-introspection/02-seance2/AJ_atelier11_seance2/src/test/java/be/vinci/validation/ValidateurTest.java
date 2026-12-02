@@ -166,8 +166,44 @@ class ValidateurTest {
     }
 
     @Nested
-    @DisplayName("Question 8 (optionnelle) : @Positif")
-    class Question8 {
+    @DisplayName("Question 6 : valeurs par défaut")
+    class Question6 {
+
+        @Test
+        void remplitUnChampNul() {
+            Etudiant etudiant = new Etudiant("Alice", "20240001", 60, adresseValide);
+
+            validateur.appliquerValeursParDefaut(etudiant);
+
+            assertEquals("Informatique de gestion", etudiant.getSection());
+        }
+
+        @Test
+        void neRemplacePasUneValeurExistante() {
+            Etudiant etudiant = new Etudiant("Alice", "20240001", 60, adresseValide,
+                    "Comptabilité");
+
+            validateur.appliquerValeursParDefaut(etudiant);
+
+            assertEquals("Comptabilité", etudiant.getSection());
+        }
+
+        @Test
+        void neModifiePasLesChampsSansAnnotation() {
+            Etudiant etudiant = new Etudiant(null, null, 60, adresseValide);
+
+            validateur.appliquerValeursParDefaut(etudiant);
+
+            assertAll(
+                    () -> assertNull(etudiant.getNom()),
+                    () -> assertNull(etudiant.getMatricule())
+            );
+        }
+    }
+
+    @Nested
+    @DisplayName("Question 9 (optionnelle) : @Positif")
+    class Question9 {
 
         @Test
         void violationQuandLaValeurEstNegative() {
@@ -194,8 +230,8 @@ class ValidateurTest {
     }
 
     @Nested
-    @DisplayName("Question 9 (optionnelle) : @Valide")
-    class Question9 {
+    @DisplayName("Question 10 (optionnelle) : @Valide")
+    class Question10 {
 
         @Test
         void violationsDuChampObjetPrefixeesDeSonNom() {

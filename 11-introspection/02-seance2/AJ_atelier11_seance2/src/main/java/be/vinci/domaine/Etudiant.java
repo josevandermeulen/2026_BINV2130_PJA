@@ -3,6 +3,7 @@ package be.vinci.domaine;
 import be.vinci.validation.LongueurMin;
 import be.vinci.validation.NonNul;
 import be.vinci.validation.Positif;
+import be.vinci.validation.ValeurParDefaut;
 import be.vinci.validation.Valide;
 
 /**
@@ -28,8 +29,13 @@ public class Etudiant {
     @Valide
     private final Adresse adresse;
 
+    // Pas final : le validateur doit pouvoir y écrire après la construction
+    @ValeurParDefaut(valeur = "Informatique de gestion")
+    private String section;
+
     /**
-     * Crée un étudiant, sans vérifier ses contraintes — c'est le rôle du validateur.
+     * Crée un étudiant sans préciser sa section : elle reste nulle jusqu'à ce que le
+     * validateur y écrive la valeur par défaut.
      *
      * @param nom             le nom de l'étudiant
      * @param matricule       son matricule
@@ -37,10 +43,25 @@ public class Etudiant {
      * @param adresse         son adresse
      */
     public Etudiant(String nom, String matricule, int nombreDeCredits, Adresse adresse) {
+        this(nom, matricule, nombreDeCredits, adresse, null);
+    }
+
+    /**
+     * Crée un étudiant, sans vérifier ses contraintes — c'est le rôle du validateur.
+     *
+     * @param nom             le nom de l'étudiant
+     * @param matricule       son matricule
+     * @param nombreDeCredits le nombre de crédits acquis
+     * @param adresse         son adresse
+     * @param section         sa section
+     */
+    public Etudiant(String nom, String matricule, int nombreDeCredits, Adresse adresse,
+                    String section) {
         this.nom = nom;
         this.matricule = matricule;
         this.nombreDeCredits = nombreDeCredits;
         this.adresse = adresse;
+        this.section = section;
     }
 
     /**
@@ -77,6 +98,15 @@ public class Etudiant {
      */
     public Adresse getAdresse() {
         return adresse;
+    }
+
+    /**
+     * Renvoie la section de l'étudiant.
+     *
+     * @return la section, nulle tant qu'elle n'a été ni donnée ni complétée par défaut
+     */
+    public String getSection() {
+        return section;
     }
 
 }

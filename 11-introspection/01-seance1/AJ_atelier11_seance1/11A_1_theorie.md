@@ -14,12 +14,42 @@
 
 ## Introduction
 
-L'essentiel de la théorie est dans les vidéos ci-dessus. Cette fiche n'en reprend que les briques utilisées dans l'exercice : inspecter une classe, invoquer une méthode dynamiquement, instancier un objet et créer une annotation personnalisée.
+L'essentiel de la théorie est dans les vidéos ci-dessus. Cette fiche situe d'abord la réflexion par rapport à la JVM et au typage statique, puis reprend les briques utilisées dans l'exercice : inspecter une classe, invoquer une méthode dynamiquement, instancier un objet et créer une annotation personnalisée.
 
 Pour aller plus loin :
 
 1. La Javadoc du package `java.lang.reflect` : https://docs.oracle.com/en/java/javase/17/docs/api/java.base/java/lang/reflect/package-summary.html
 2. Le tutoriel d'Oracle consacré à la réflexion : https://docs.oracle.com/javase/tutorial/reflect/
+
+## La machine virtuelle Java (JVM)
+
+Un programme Java passe par deux étapes :
+
+1. **La compilation** : `javac` traduit chaque fichier `.java` en un fichier `.class`, qui contient du **bytecode**. Ce n'est pas du code machine pour un processeur précis : c'est un code intermédiaire, le même sur Windows, Linux ou macOS.
+2. **L'exécution** : la commande `java` démarre la **JVM** (*Java Virtual Machine*), qui exécute ce bytecode sur la machine où elle tourne.
+
+La JVM ne charge pas toutes les classes au démarrage. Elle charge une classe la première fois que le programme en a besoin : un **chargeur de classes** (*class loader*) retrouve le `.class`, le lit et construit en mémoire une description de la classe — son nom, ses attributs, ses constructeurs, ses méthodes, ses annotations. Cette description est elle-même un objet Java, de type `Class`.
+
+C'est ce qui rend la réflexion possible : à l'exécution, la JVM connaît la structure de chaque classe chargée, et le programme peut la consulter à travers cet objet `Class`. `Class.forName("be.vinci.MaClasse")` va plus loin : il demande à la JVM de charger une classe dont le nom n'est connu qu'à l'exécution, par exemple parce qu'il vient d'un fichier de configuration.
+
+## Typage statique et réflexion
+
+Java est un langage à **typage statique** : chaque variable a un type déclaré, et le compilateur vérifie **avant l'exécution** que chaque appel de méthode existe pour ce type. Ce type déclaré est le **type statique** de la variable ; la classe réelle de l'objet référencé, connue seulement à l'exécution, est son **type dynamique**.
+
+```java
+Object o = "bonjour";
+o.length();                    // refusé à la compilation : le type statique de o est Object
+o.getClass().getName();        // "java.lang.String" : le type dynamique, connu à l'exécution
+```
+
+La réflexion contourne cette vérification. La méthode est désignée par son nom, sous forme de `String`, et le compilateur ne peut plus rien contrôler :
+
+```java
+Method methode = o.getClass().getMethod("length");
+Object resultat = methode.invoke(o);     // 7, renvoyé sous la forme d'un Object (Integer)
+```
+
+C'est sa force : un outil comme JUnit peut appeler des méthodes de classes qu'il ne connaissait pas au moment où il a été compilé. C'est aussi son coût : les erreurs que le compilateur aurait signalées n'apparaissent qu'à l'exécution. Une faute de frappe (`getMethod("lenght")`) compile sans problème, puis lance une `NoSuchMethodException`. Le résultat de `invoke` est un `Object`, qu'il faut convertir soi-même. On réserve donc la réflexion au code générique (frameworks, outils de test, validateurs) et on garde des appels normaux partout ailleurs.
 
 ## Rappels de réflexion
 

@@ -29,7 +29,7 @@ public class Etudiant {
     @Valide
     private final Adresse adresse;
 
-    // Pas final : le validateur doit pouvoir y écrire après la construction
+    // Pas final : la section peut être complétée après la construction
     @ValeurParDefaut(valeur = "Informatique de gestion")
     private String section;
 

@@ -76,7 +76,7 @@ Complétez `valider(Object)` : elle renvoie un `RapportValidation` agrégeant **
 ### Écrire dans les champs
 
 **Question 6** :
-Jusqu'ici, le validateur ne fait que **lire** les champs ; la réflexion permet aussi de les **modifier**, avec `champ.set(objet, valeur)` (voir la théorie). L'annotation `ValeurParDefaut` (fournie) porte un élément `String valeur` ; dans `Etudiant`, le champ `section` la porte. Complétez `appliquerValeursParDefaut(Object)` : pour chaque champ `@ValeurParDefaut` dont la valeur est nulle, écrivez-y la valeur de l'annotation ; un champ déjà rempli n'est pas modifié. Comme pour la lecture, le champ est privé : appelez `setAccessible(true)` avant `champ.set`. Relancez le `Main` : l'étudiant créé sans section reçoit la section par défaut.
+Jusqu'ici, le validateur ne fait que **lire** les champs ; la réflexion permet aussi de les **modifier**, avec `champ.set(objet, valeur)` (voir la théorie). L'annotation `ValeurParDefaut` (fournie) porte un élément `String valeur` ; dans `Etudiant`, le champ `section` la porte. Complétez `appliquerValeursParDefaut(Object)` : pour chaque champ `@ValeurParDefaut` dont la valeur est nulle, écrivez-y la valeur de l'annotation ; un champ déjà rempli n'est pas modifié. Comme pour la lecture, le champ est privé : appelez `setAccessible(true)` avant `champ.set`. Décommentez la fin du `Main` et relancez-le : l'étudiant créé sans section reçoit la section par défaut.
 
 ### Observations
 

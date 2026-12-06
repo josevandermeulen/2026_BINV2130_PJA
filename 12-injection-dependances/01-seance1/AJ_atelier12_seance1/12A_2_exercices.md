@@ -63,7 +63,7 @@ Après chaque modification du `pom.xml` : clic droit sur le projet → Maven →
 
 ✏️ *A corriger au tableau*
 
-Maintenant que notre projet est prêt, utilisez la documentation du HTTP Client (https://openjdk.org/groups/net/httpclient/intro.html) pour faire une requête GET vers l'URL https://openjdk.org/ et afficher le status code ainsi que le HTML. Veuillez bien faire attention à utiliser la version asynchrone de l'envoi de requêtes présentée dans la documentation (`sendAsync` — vous connaissez les `CompletableFuture` depuis l'atelier 9). Ceci nous permettra de vérifier que nous arrivons à faire des requêtes web et récupérer les informations que nous voulons.
+Maintenant que notre projet est prêt, utilisez la [documentation du HTTP Client](https://openjdk.org/groups/net/httpclient/intro.html) pour faire une requête GET vers l'URL https://openjdk.org/ et afficher le status code ainsi que le HTML. Veuillez bien faire attention à utiliser la version asynchrone de l'envoi de requêtes présentée dans la documentation (`sendAsync` — vous connaissez les `CompletableFuture` depuis l'atelier 9). Ceci nous permettra de vérifier que nous arrivons à faire des requêtes web et récupérer les informations que nous voulons.
 
 Écrivez votre code dans une classe `Main` dans un package `main`.
 
@@ -97,6 +97,8 @@ Créez une classe `Query` dans le package `domaine`. Cette classe contient 2 att
 1. l'URL de la requête (`String`) ;
 2. la "HTTP method" (GET, POST) de type `QueryMethod` (classe interne énuméré).
 
+Dotez-la de ses getters et setters : ce sont eux que l'interface extraite à la Question 6 reprendra, et la factory de la Question 7 en aura besoin.
+
 **Question 4** :
 Créez une classe `QueryHandler` dans le package `server` qui possède un attribut de type `Query`. Cette classe s'occupe de faire la requête avec le `HttpClient`, et écrire la réponse à l'écran lors de l'appel de la fonction `sendQueryAndPrintResponse`. Cette fonction envoie la requête avec `sendAsync` et renvoie une `CompletableFuture<Void>`, comme à l'atelier 9 : une requête réseau est lente, on ne bloque pas le thread principal en l'attendant.
 
@@ -119,7 +121,7 @@ Pour rendre notre code indépendant aux changements, divisons la classe `Query` 
 Remarque : résolvez le problème de visibilité de la classe interne énuméré `QueryMethod`.
 
 **Question 7** :
-Le package `server` fait encore des `new QueryImpl(...)`. Créez une `QueryFactory` dans le package `domaine`, avec une méthode `getQuery`, et utilisez-la dans le package `server` au lieu du `new` (dépendance concrète). Une fois la factory en place, plus rien hors du package `domaine` ne référence `QueryImpl` : changez sa visibilité en « package-friendly » — comme le montre la théorie, seule l'implémentation de la factory la connaît encore.
+Le package `server` fait encore des `new QueryImpl(...)`. Créez une factory dans le package `domaine` — une interface `QueryFactory` avec une méthode `getQuery`, et son implémentation `QueryFactoryImpl`, comme dans la théorie —, et utilisez-la dans le package `server` au lieu du `new` (dépendance concrète). Une fois la factory en place, plus rien hors du package `domaine` ne référence `QueryImpl` : changez sa visibilité en « package-friendly » — comme le montre la théorie, seule l'implémentation de la factory la connaît encore.
 
 Remarque : la factory renvoie des objets « vides », et l'utilisateur de l'objet peut l'initialiser avec les setters.
 

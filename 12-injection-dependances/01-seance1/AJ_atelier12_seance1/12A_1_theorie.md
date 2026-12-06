@@ -21,7 +21,7 @@ Un proxy est un composant logiciel informatique qui joue le rôle d'intermédiai
 
 Dans le cadre plus précis des réseaux informatiques, un proxy est alors un programme servant d'intermédiaire pour accéder à un autre réseau, généralement internet. Par extension, on appelle aussi « proxy » un matériel comme un serveur mis en place pour assurer le fonctionnement de tels services.
 
-Source Wikipedia : https://fr.wikipedia.org/wiki/Proxy
+Source : [Wikipédia, article « Proxy »](https://fr.wikipedia.org/wiki/Proxy)
 
 ![Schéma proxy](03_images/12A_3_proxy_schema.png)
 
@@ -83,7 +83,7 @@ public static void main(String[] args) {
 }
 ```
 
-Pour remplacer l'implémentation (une factory de test, une variante...), une seule ligne du `main` change — plus rien dans `ProxyServer`. C'est exactement le mécanisme que vous avez pratiqué avec les stubs et mocks de l'atelier 5 (injecter un faux `Hasher` dans `HyperLogLog`...), et c'est le principe de base des frameworks comme Spring, où l'injection est automatisée.
+Pour remplacer l'implémentation (une factory de test, une variante...), une seule ligne du `main` change — plus rien dans `ProxyServer`. C'est exactement le mécanisme que vous avez pratiqué avec les stubs et mocks de l'atelier 5 (injecter une fausse `SourceBibliotheques` dans `BibliothequeService`...), et c'est le principe de base des frameworks comme Spring, où l'injection est automatisée.
 
 ---
 

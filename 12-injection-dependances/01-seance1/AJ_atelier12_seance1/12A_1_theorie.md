@@ -13,7 +13,7 @@
 
 ## Introduction
 
-L'essentiel de la théorie est dans les vidéos ci-dessus — cette fiche n'en reprend que le fil conducteur et le vocabulaire, après un mot sur le proxy, l'application fil rouge de l'atelier. Les autres notions mobilisées ont déjà leur référence : les requêtes HTTP asynchrones (`HttpClient`, `sendAsync`) sont couvertes par l'atelier 9, l'énuméré interne par l'atelier 2.
+L'essentiel de la théorie est dans les vidéos ci-dessus — cette fiche n'en reprend que le fil conducteur et le vocabulaire, après un mot sur le proxy, l'application fil rouge de l'atelier. Les autres notions mobilisées ont déjà leur référence : l'asynchronisme (`CompletableFuture`) est couvert par l'atelier 9, où un `HttpClient` envoyait déjà ses requêtes avec `sendAsync` dans le code fourni d'`ApiService` ; l'énuméré interne par l'atelier 2.
 
 ## Qu'est-ce qu'un proxy ?
 

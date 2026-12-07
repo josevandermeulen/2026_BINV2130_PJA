@@ -107,7 +107,7 @@ Plus aucun `new` d'implémentation dans le `main` : c'est l'annotation qui dési
 ### Javadoc
 
 **Question 8** :
-Documentez avec des commentaires Javadoc (`/** ... */`, tags `@param`, `@return`) les interfaces du package `domaine` (`Query`, `QueryFactory`), leurs méthodes et l'énuméré `QueryMethod`. Syntaxe détaillée : https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html#tag
+Documentez avec des commentaires Javadoc (`/** ... */`, tags `@param`, `@return`) les interfaces du package `domaine` (`Query`, `QueryFactory`), leurs méthodes et l'énuméré `QueryMethod`. Syntaxe détaillée : [spécification des commentaires Javadoc](https://docs.oracle.com/en/java/javase/17/docs/specs/javadoc/doc-comment-spec.html)
 
 **Question 9** :
 Générez la documentation HTML dans IntelliJ : menu Tools → Generate JavaDoc, avec un dossier `doc` (à créer dans le projet) comme output directory. Aucun warning ne doit concerner les interfaces du package `domaine`. Ouvrez `doc/index.html` dans un navigateur.

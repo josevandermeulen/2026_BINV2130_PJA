@@ -1,46 +1,60 @@
 package server;
 
 import java.util.Scanner;
+import java.util.concurrent.CompletableFuture;
 
 import domaine.Query;
 import domaine.Query.QueryMethod;
-import domaine.QueryFactory;
+import http.HttpServiceFactory;
 
 /**
- * Le serveur proxy : il lit des URL sur l'entrée standard, écarte celles qui visent un domaine
- * interdit et transmet les autres.
+ * Le serveur proxy : il lit des URL sur l'entrée standard, les transmet et affiche les réponses.
  *
- * Ses deux dépendances — la fabrique de requêtes et le service de liste noire — ne sont jamais
- * construites ici : c'est tout l'objet de la séance, qui les fait passer du constructeur au setter
- * puis à l'injection par annotation.
+ * Il ne construit pas sa dépendance — la fabrique du service HTTP : il la reçoit. C'est ce qui
+ * permet de le tester sans réseau.
  */
 public class ProxyServer {
 
-    private final QueryFactory queryFactory;
+    private final HttpServiceFactory httpServiceFactory;
 
+    // (séance 1, Question 10) : injection de dépendances par le constructeur
     /**
-     * Crée le serveur avec sa fabrique de requêtes.
+     * Crée le serveur avec la fabrique de son service HTTP.
      *
-     * @param queryFactory la fabrique qui produit les requêtes à transmettre
+     * @param httpServiceFactory la fabrique qui fournit le service d'envoi des requêtes
      */
-    public ProxyServer(QueryFactory queryFactory) {
-        this.queryFactory = queryFactory;
+    public ProxyServer(HttpServiceFactory httpServiceFactory) {
+        this.httpServiceFactory = httpServiceFactory;
     }
 
+    // (séance 1, Question 7)
     /**
-     * Démarre la boucle du proxy : lit une URL, la contrôle, puis la transmet.
+     * Démarre la boucle du proxy : lit une URL, la traite, affiche le résultat dès qu'il arrive.
      */
     public void startServer() {
         try (Scanner scanner = new Scanner(System.in)) {
             while (true) {
+                System.out.println("Adresse du site à visiter :");
                 String url = scanner.nextLine();
-                Query query = this.queryFactory.getQuery();
-                query.setMethod(QueryMethod.GET);
-                query.setUrl(url);
-                QueryHandler queryHandler = new QueryHandler(query);
-                queryHandler.sendQueryAndPrintResponse();
+                traiter(url).thenAccept(System.out::println);
             }
         }
+    }
+
+    // (séance 1, Question 6)
+    /**
+     * Envoie une requête GET vers l'URL et prépare le texte à afficher.
+     *
+     * @param url l'URL demandée
+     * @return une future complétée par le status code et le contenu, sur deux lignes, ou par un
+     *         message d'erreur si la requête n'a pas pu aboutir
+     */
+    public CompletableFuture<String> traiter(String url) {
+        Query query = new Query(url, QueryMethod.GET);
+
+        return httpServiceFactory.getHttpService().envoyer(query)
+                .thenApply(reponse -> reponse.getStatusCode() + "\n" + reponse.getBody())
+                .exceptionally(e -> "Erreur : requête impossible vers " + url);
     }
 
 }

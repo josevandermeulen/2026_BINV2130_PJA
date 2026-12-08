@@ -13,7 +13,7 @@
 
 ## Introduction
 
-L'essentiel de la théorie est dans les vidéos ci-dessus — cette fiche n'en reprend que le fil conducteur et le vocabulaire, après un mot sur le proxy, l'application fil rouge de l'atelier. Les autres notions mobilisées ont déjà leur référence : l'asynchronisme (`CompletableFuture`) est couvert par l'atelier 9, où un `HttpClient` envoyait déjà ses requêtes avec `sendAsync` dans le code fourni d'`ApiService` ; l'énuméré interne par l'atelier 2.
+L'essentiel de la théorie est dans les vidéos ci-dessus — cette fiche n'en reprend que le fil conducteur et le vocabulaire, après un mot sur le proxy, l'application fil rouge de l'atelier. Les autres notions mobilisées ont déjà leur référence : l'asynchronisme (`CompletableFuture`) est couvert par l'atelier 9, où un `HttpClient` envoyait déjà ses requêtes avec `sendAsync` dans le code fourni d'`ApiService` ; les mocks par l'atelier 5 ; l'énuméré interne par l'atelier 2.
 
 ## Qu'est-ce qu'un proxy ?
 
@@ -33,42 +33,53 @@ Il existe des **proxys web** ; ce sont des proxys qui sont programmés pour vér
 
 Chaque fois qu'une classe écrit `new AutreClasse()`, elle se lie **en dur** à une implémentation précise : c'est une **dépendance concrète**. Conséquences :
 
-1. impossible de remplacer l'implémentation (par une variante, une version de test, un stub — souvenez-vous de l'atelier 5) sans modifier le code de la classe ;
+1. impossible de remplacer l'implémentation (par une variante, une version de test, un stub ou un mock — souvenez-vous de l'atelier 5) sans modifier le code de la classe ;
 2. le moindre changement dans la construction de `AutreClasse` (nouveau paramètre...) se propage dans toutes les classes qui font le `new`.
 
 Le remède général : dépendre d'une **interface**, et sortir la responsabilité de créer l'objet hors de la classe qui l'utilise. Deux outils complémentaires pour cela : la factory et l'injection de dépendances.
 
+## Objets valeurs et services
+
+Tous les `new` ne sont pas des problèmes. Il faut distinguer deux sortes d'objets :
+
+1. les **objets valeurs** portent des données et ne font rien d'autre : une requête (une URL et une méthode), une réponse (un status code et un contenu), une date, un montant. Personne ne voudra jamais les remplacer par un faux : les créer avec `new` partout est normal ;
+2. les **services** agissent, souvent sur le monde extérieur : envoyer une requête sur le réseau, lire un fichier, interroger une base de données. Ce sont eux qu'on veut pouvoir remplacer — par une autre implémentation, ou par un mock dans un test, pour ne pas dépendre du réseau.
+
+Factory et injection de dépendances s'appliquent aux **services**. Dans l'atelier, le service est `HttpService`, qui envoie les requêtes : c'est lui que le proxy ne doit plus créer lui-même.
+
 ## Le pattern Factory
 
-Une **factory** est un objet (ou une méthode) dont la seule responsabilité est de créer des instances. Le code client demande « donne-moi un `Query` » sans savoir quelle classe concrète est instanciée :
+Une **factory** est un objet (ou une méthode) dont la seule responsabilité est de créer des instances. Le code client demande « donne-moi un `HttpService` » sans savoir quelle classe concrète est instanciée :
 
 ```java
-public interface QueryFactory {
-    Query getQuery();
+public interface HttpServiceFactory {
+    HttpService getHttpService();
 }
 
-public class QueryFactoryImpl implements QueryFactory {
+public class HttpServiceFactoryImpl implements HttpServiceFactory {
+    private final HttpService httpService = new HttpServiceImpl();   // seul endroit du code qui connaît HttpServiceImpl
+
     @Override
-    public Query getQuery() {
-        return new QueryImpl();   // seul endroit du code qui connaît QueryImpl
+    public HttpService getHttpService() {
+        return httpService;
     }
 }
 ```
 
-L'implémentation concrète (`QueryImpl`) peut alors devenir invisible hors de son package (visibilité *package-friendly*) : le reste du code ne manipule que l'interface `Query`. Vous utilisez des factory depuis longtemps sans le savoir : `HttpClient.newHttpClient()`, `Executors.newFixedThreadPool(2)`...
+L'implémentation concrète (`HttpServiceImpl`) peut alors devenir invisible hors de son package (visibilité *package-friendly*) : le reste du code ne manipule que l'interface `HttpService`. Vous utilisez des factory depuis longtemps sans le savoir : `HttpClient.newHttpClient()`, `Executors.newFixedThreadPool(2)`...
 
 ## L'injection de dépendances
 
-Reste une question : comment le code client obtient-il la factory elle-même, sans refaire un `new QueryFactoryImpl()` (ce qui recréerait une dépendance concrète) ?
+Reste une question : comment le code client obtient-il la factory elle-même, sans refaire un `new HttpServiceFactoryImpl()` (ce qui recréerait une dépendance concrète) ?
 
 Réponse : il ne la crée pas, il la **reçoit**. C'est l'**injection de dépendances** (*dependency injection*, DI), dans sa forme la plus simple : par le constructeur.
 
 ```java
 public class ProxyServer {
-    private final QueryFactory queryFactory;
+    private final HttpServiceFactory httpServiceFactory;
 
-    public ProxyServer(QueryFactory queryFactory) {   // la dépendance est injectée
-        this.queryFactory = queryFactory;
+    public ProxyServer(HttpServiceFactory httpServiceFactory) {   // la dépendance est injectée
+        this.httpServiceFactory = httpServiceFactory;
     }
 }
 ```
@@ -77,13 +88,27 @@ Les `new` remontent alors tous au **point d'entrée** du programme, le seul endr
 
 ```java
 public static void main(String[] args) {
-    QueryFactory queryFactory = new QueryFactoryImpl();
-    ProxyServer proxyServer = new ProxyServer(queryFactory);
+    HttpServiceFactory httpServiceFactory = new HttpServiceFactoryImpl();
+    ProxyServer proxyServer = new ProxyServer(httpServiceFactory);
     proxyServer.startServer();
 }
 ```
 
-Pour remplacer l'implémentation (une factory de test, une variante...), une seule ligne du `main` change — plus rien dans `ProxyServer`. C'est exactement le mécanisme que vous avez pratiqué avec les stubs et mocks de l'atelier 5 (injecter une fausse `SourceBibliotheques` dans `BibliothequeService`...), et c'est le principe de base des frameworks comme Spring, où l'injection est automatisée.
+Pour remplacer l'implémentation, une seule ligne du `main` change — plus rien dans `ProxyServer`. C'est le principe de base des frameworks comme Spring, où l'injection est automatisée (séance 2).
+
+## Le bénéfice : tester sans réseau
+
+Puisque `ProxyServer` reçoit sa dépendance, un test peut lui en donner une fausse. Avec Mockito (atelier 5), on crée un mock de `HttpService`, on décide de ce qu'il répond, et on l'injecte — ici à travers une factory écrite en lambda, puisque `HttpServiceFactory` n'a qu'une méthode :
+
+```java
+HttpService httpService = mock(HttpService.class);
+when(httpService.envoyer(any()))
+        .thenReturn(CompletableFuture.failedFuture(new IOException("réseau coupé")));
+
+ProxyServer proxyServer = new ProxyServer(() -> httpService);
+```
+
+Le test simule ainsi une panne réseau à la demande, sans couper le réseau, et il passe en quelques millisecondes. Sans l'injection, `ProxyServer` créerait lui-même son vrai service, et ce test serait impossible : c'est exactement ce que vous avez fait à l'atelier 5 en injectant une fausse `SourceBibliotheques` dans `BibliothequeService`.
 
 ---
 

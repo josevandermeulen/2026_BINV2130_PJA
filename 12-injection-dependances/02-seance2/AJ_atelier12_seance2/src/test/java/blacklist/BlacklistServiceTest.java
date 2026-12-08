@@ -16,18 +16,11 @@ import org.junit.jupiter.api.Test;
 
 import domaine.Query;
 import domaine.Query.QueryMethod;
-import domaine.QueryFactory;
-import domaine.QueryFactoryImpl;
 
 public class BlacklistServiceTest {
 
-    private final QueryFactory queryFactory = new QueryFactoryImpl();
-
     private Query queryVers(String url) {
-        Query query = queryFactory.getQuery();
-        query.setMethod(QueryMethod.GET);
-        query.setUrl(url);
-        return query;
+        return new Query(url, QueryMethod.GET);
     }
 
     @Nested

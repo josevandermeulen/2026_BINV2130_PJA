@@ -15,16 +15,16 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import domaine.QueryFactory;
-import domaine.QueryFactoryImpl;
+import http.HttpServiceFactory;
+import http.HttpServiceFactoryImpl;
 
 public class InjectorTest {
 
     // Cible d'injection factice : permet de tester l'Injector sans démarrer le ProxyServer
     static class Cible {
 
-        @Inject(QueryFactoryImpl.class)
-        QueryFactory queryFactory;
+        @Inject(HttpServiceFactoryImpl.class)
+        HttpServiceFactory httpServiceFactory;
 
         String sansAnnotation;
 
@@ -61,8 +61,8 @@ public class InjectorTest {
         void champAnnoteInjecte() {
             Cible cible = new Cible();
             Injector.inject(cible);
-            assertNotNull(cible.queryFactory);
-            assertInstanceOf(QueryFactoryImpl.class, cible.queryFactory);
+            assertNotNull(cible.httpServiceFactory);
+            assertInstanceOf(HttpServiceFactoryImpl.class, cible.httpServiceFactory);
         }
 
         @Test

@@ -9,7 +9,7 @@
 
 ## Introduction
 
-La partie 1 a éliminé les dépendances concrètes du proxy avec une factory et l'injection par constructeur. Cette séance pousse la même logique plus loin : configurer l'application **sans la recompiler** (fichiers `.properties`), puis automatiser l'injection elle-même, comme le font les frameworks type Spring. La réflexion utilisée pour cela a été vue à l'atelier 11.
+La partie 1 a éliminé la dépendance concrète du proxy envers son service HTTP, avec une factory et l'injection par constructeur — ce qui a permis de le tester avec un mock. Cette séance pousse la même logique plus loin : configurer l'application **sans la recompiler** (fichiers `.properties`), puis automatiser l'injection elle-même, comme le font les frameworks type Spring. La réflexion utilisée pour cela a été vue à l'atelier 11.
 
 ## La configuration par fichiers `.properties`
 
@@ -37,10 +37,10 @@ L'injection par constructeur (séance 1) fixe la dépendance une fois pour toute
 
 ```java
 public class ProxyServer {
-    private QueryFactory queryFactory;
+    private HttpServiceFactory httpServiceFactory;
 
-    public void setQueryFactory(QueryFactory queryFactory) {
-        this.queryFactory = queryFactory;
+    public void setHttpServiceFactory(HttpServiceFactory httpServiceFactory) {
+        this.httpServiceFactory = httpServiceFactory;
     }
 }
 ```
@@ -53,8 +53,8 @@ Le `main` devient : créer l'objet, puis injecter, puis démarrer. Le setter con
 
 ```java
 public class ProxyServer {
-    @Inject(QueryFactoryImpl.class)
-    private QueryFactory queryFactory;
+    @Inject(HttpServiceFactoryImpl.class)
+    private HttpServiceFactory httpServiceFactory;
 }
 ```
 
@@ -71,6 +71,8 @@ for (Field field : target.getClass().getDeclaredFields()) {
 ```
 
 Deux conditions pour que cela fonctionne : l'annotation doit être conservée à l'exécution (`@Retention(RetentionPolicy.RUNTIME)`) et ciblée sur les champs (`@Target(ElementType.FIELD)`). Le `main` n'assemble plus rien — il délègue à l'injecteur. C'est exactement le principe de Spring, en miniature : l'objectif est de comprendre le mécanisme, pas de reproduire le framework.
+
+Cette automatisation a un coût pour les tests : sans constructeur ni setter, un test ne peut plus passer un mock à l'objet qu'en passant, lui aussi, par la réflexion. C'est pourquoi, même avec Spring, l'injection par constructeur reste la forme recommandée — l'exercice vous fait comparer les trois formes.
 
 ---
 

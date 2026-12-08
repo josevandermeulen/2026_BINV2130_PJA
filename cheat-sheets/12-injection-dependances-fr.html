@@ -295,7 +295,7 @@
   <div class="fiche-nav">
     <a href="index.html">Index</a>
     <a href="11-introspection-fr.html">&larr; Semaine 11</a>
-    <span class="version-badge">v17 &middot; 18/11/2026</span>
+    <span class="version-badge">v18 &middot; 07/12/2026</span>
   </div>
 </div>
 
@@ -319,20 +319,20 @@
   <div class="content">
     <div class="doc-section" id="interfaces">
       <h2>Programmer par interfaces</h2>
-      <p>Le code client dépend d'<strong>interfaces</strong>, jamais des classes concrètes. Les implémentations (<code>QueryImpl</code>, <code>ServiceImpl</code>…) restent invisibles hors de leur package (visibilité package-private).</p>
+      <p>Le code client dépend d'<strong>interfaces</strong>, jamais des classes concrètes. Les implémentations (<code>HttpServiceImpl</code>, <code>ServiceImpl</code>…) restent invisibles hors de leur package (visibilité package-private).</p>
       <pre><code>// Visible partout : le contrat
-public interface Query {
-    String getUrl();
-    String execute();
+public interface HttpService {
+    CompletableFuture&lt;Reponse&gt; envoyer(Query query);
 }
 
-// Package-private : personne ne peut faire new QueryImpl() hors du package
-class QueryImpl implements Query {
+// Package-private : personne ne peut faire new HttpServiceImpl() hors du package
+class HttpServiceImpl implements HttpService {
     ...
 }</code></pre>
       <p>Avantages : on peut changer l'implémentation sans toucher au code client, et la remplacer par un mock dans les tests.</p>
+      <p>À réserver aux <strong>services</strong> (envoyer une requête, lire un fichier…). Les <strong>objets valeurs</strong> (<code>Query</code>, <code>Reponse</code> : des données, aucun comportement) se créent avec <code>new</code>, sans interface ni factory.</p>
       <div class="note">
-        Question immédiate : si le client ne peut pas faire <code>new QueryImpl()</code>, qui crée les objets ? Réponse : la <strong>factory</strong>.
+        Question immédiate : si le client ne peut pas faire <code>new HttpServiceImpl()</code>, qui crée les objets ? Réponse : la <strong>factory</strong>.
       </div>
       <a class="toplink" href="#top">Retour au sommaire</a>
     </div>
@@ -341,14 +341,16 @@ class QueryImpl implements Query {
       <h2>Le pattern Factory</h2>
       <h3>Factory method</h3>
       <p>Une méthode dédiée centralise la création : le client demande un objet du type interface, la factory choisit la classe concrète.</p>
-      <pre><code>public interface QueryFactory {
-    Query getQuery();
+      <pre><code>public interface HttpServiceFactory {
+    HttpService getHttpService();
 }
 
-class QueryFactoryImpl implements QueryFactory {
+public class HttpServiceFactoryImpl implements HttpServiceFactory {
+    private final HttpService httpService = new HttpServiceImpl();   // seule la factory connaît HttpServiceImpl
+
     @Override
-    public Query getQuery() {
-        return new QueryImpl();   // seule la factory connaît QueryImpl
+    public HttpService getHttpService() {
+        return httpService;
     }
 }</code></pre>
       <h3>Abstract Factory</h3>
@@ -363,24 +365,32 @@ class QueryFactoryImpl implements QueryFactory {
       <p>Un objet ne crée pas lui-même ses dépendances : elles lui sont <strong>fournies de l'extérieur</strong>, idéalement par le constructeur. C'est l'inverse du <code>new</code> interne.</p>
       <pre><code>// Sans DI : couplage fort, non testable
 public class ProxyServer {
-    private QueryFactory factory = new QueryFactoryImpl();   // figé
+    private HttpServiceFactory factory = new HttpServiceFactoryImpl();   // figé
 }
 
 // Avec DI par constructeur : découplé, testable
 public class ProxyServer {
 
-    private final QueryFactory factory;
+    private final HttpServiceFactory factory;
 
-    public ProxyServer(QueryFactory factory) {   // la dépendance est injectée
+    public ProxyServer(HttpServiceFactory factory) {   // la dépendance est injectée
         this.factory = factory;
     }
 }</code></pre>
       <p>La composition de l'application (qui reçoit quoi) se fait en un seul endroit, typiquement le <code>main</code> :</p>
       <pre><code>public static void main(String[] args) {
-    QueryFactory factory = new QueryFactoryImpl();
+    HttpServiceFactory factory = new HttpServiceFactoryImpl();
     ProxyServer serveur = new ProxyServer(factory);   // injection
     serveur.demarrer();
 }</code></pre>
+      <p>Le bénéfice : un test injecte un mock à la place du vrai service, et simule le réseau (ou sa panne) sans réseau.</p>
+      <pre><code>HttpService httpService = mock(HttpService.class);
+when(httpService.envoyer(any()))
+        .thenReturn(CompletableFuture.completedFuture(new Reponse(200, "&lt;html&gt;Bonjour&lt;/html&gt;")));
+ProxyServer serveur = new ProxyServer(() -&gt; httpService);   // factory en lambda
+
+assertEquals("200\n&lt;html&gt;Bonjour&lt;/html&gt;", serveur.traiter("https://openjdk.org/").join());
+verify(httpService).envoyer(argThat(query -&gt; query.getUrl().equals("https://openjdk.org/")));</code></pre>
       <div class="success">
         DI + interfaces + factory = chaque pièce est remplaçable : une autre implémentation en production, un mock dans les tests (voir le cheat sheet semaine 5).
       </div>
@@ -413,16 +423,16 @@ Set&lt;String&gt; domaines = Set.of(properties.getProperty("blacklistedDomains",
       <p>Variante de la DI : la dépendance est injectée après l'instanciation, via une méthode publique, au lieu du constructeur.</p>
       <pre><code>public class ProxyServer {
 
-    private QueryFactory factory;              // plus final
+    private HttpServiceFactory factory;              // plus final
 
-    public void setFactory(QueryFactory factory) {
+    public void setFactory(HttpServiceFactory factory) {
         this.factory = factory;
     }
 }
 
 // Composition dans le main
 ProxyServer serveur = new ProxyServer();
-serveur.setFactory(new QueryFactoryImpl());   // injection
+serveur.setFactory(new HttpServiceFactoryImpl());   // injection
 serveur.demarrer();</code></pre>
       <p>Setter : pour une dépendance optionnelle ou remplaçable après création. Constructeur : pour une dépendance obligatoire et définitive (le champ peut rester <code>final</code>).</p>
       <a class="toplink" href="#top">Retour au sommaire</a>
@@ -438,8 +448,8 @@ public @interface Inject {
 }
 
 public class ProxyServer {
-    @Inject(QueryFactoryImpl.class)
-    private QueryFactory queryFactory;
+    @Inject(HttpServiceFactoryImpl.class)
+    private HttpServiceFactory httpServiceFactory;
 }
 
 public class Injector {
@@ -472,7 +482,7 @@ serveur.demarrer();</code></pre>
     <div class="doc-section" id="javadoc-packaging">
       <h2>Javadoc &amp; packaging JAR</h2>
       <h3>Javadoc</h3>
-      <p>Commentaires <code>/** ... */</code> sur les interfaces publiques et leurs méthodes ; tags <code>@param</code>, <code>@return</code>, <code>@throws</code>, <code>@deprecated</code>. Génération : IntelliJ → Tools → Generate JavaDoc (output : dossier <code>doc</code>). Les classes package-private (ex. <code>QueryImpl</code>) n'apparaissent pas dans la doc générée — c'est l'encapsulation ; la javadoc des implémentations publiques est héritée des interfaces.</p>
+      <p>Commentaires <code>/** ... */</code> sur les interfaces publiques et leurs méthodes ; tags <code>@param</code>, <code>@return</code>, <code>@throws</code>, <code>@deprecated</code>. Génération : IntelliJ → Tools → Generate JavaDoc (output : dossier <code>doc</code>). Les classes package-private (ex. <code>HttpServiceImpl</code>) n'apparaissent pas dans la doc générée — c'est l'encapsulation ; la javadoc des implémentations publiques est héritée des interfaces.</p>
       <h3>JAR exécutable avec Maven</h3>
       <pre><code>&lt;plugin&gt;
     &lt;artifactId&gt;maven-assembly-plugin&lt;/artifactId&gt;
@@ -602,7 +612,7 @@ public class Application {
         </thead>
         <tbody>
         <tr>
-          <td><code>new QueryImpl()</code> ne compile pas depuis le client</td>
+          <td><code>new HttpServiceImpl()</code> ne compile pas depuis le client</td>
           <td>La classe est package-private, c'est voulu.</td>
           <td>Passer par la factory du package.</td>
         </tr>
@@ -623,7 +633,7 @@ public class Application {
         </tr>
         <tr>
           <td>Types concrets qui fuient dans les signatures</td>
-          <td>Retour <code>QueryImpl</code> au lieu de <code>Query</code>.</td>
+          <td>Retour <code>HttpServiceImpl</code> au lieu de <code>HttpService</code>.</td>
           <td>Toujours déclarer les types interface dans les signatures publiques.</td>
         </tr>
         <tr>

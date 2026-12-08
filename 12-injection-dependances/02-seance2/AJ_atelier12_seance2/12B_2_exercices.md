@@ -28,11 +28,11 @@ Le proxy de la séance 1 fonctionne, mais il laisse tout passer : n'importe quel
 
 L'architecture de la séance 1 (interfaces, factory, injection par constructeur) va rendre cet ajout indolore. Nous en profiterons ensuite pour explorer deux autres formes d'injection de dépendances : par setter, puis **automatique** — une annotation `@Inject` et un injecteur qui assemble l'application par réflexion (atelier 11), comme le fait Spring.
 
-Contrairement à la séance 1, des tests JUnit sont fournis : ils sont rouges au départ et passent au vert au fil des questions (les Questions 3, 4 et 7, interactives, se vérifient manuellement en console).
+Cette fois, les tests JUnit sont fournis : ils sont rouges au départ et passent au vert au fil des questions (les Questions 3, 4 et 7, interactives, se vérifient manuellement en console).
 
 ### Consignes
 
-Dans IntelliJ, créez un nouveau Projet **Maven** nommé `AJ_atelier12_seance2`, avec `be.vinci` comme *GroupId*. Récupérez ensuite le contenu de `AJ_atelier12_seance2/` : les sources (`src/main/java`) et les tests (`src/test/java`), en conservant les packages. Les packages `domaine`, `main` et `server` reprennent l'état final de la séance 1 (`../../01-seance1/AJ_atelier12_seance1_solution/`) — vous pouvez aussi repartir de votre propre solution ; les packages `blacklist` et `injection` contiennent les squelettes à compléter dans cet atelier.
+Dans IntelliJ, créez un nouveau Projet **Maven** nommé `AJ_atelier12_seance2`, avec `be.vinci` comme *GroupId*. Récupérez ensuite le contenu de `AJ_atelier12_seance2/` : les sources (`src/main/java`) et les tests (`src/test/java`), en conservant les packages. Les packages `domaine`, `http`, `main` et `server` reprennent l'état final de la séance 1 (`../../01-seance1/AJ_atelier12_seance1_solution/`) — vous pouvez aussi repartir de votre propre solution ; les packages `blacklist` et `injection` contiennent les squelettes à compléter dans cet atelier.
 
 Reprenez dans le `pom.xml` les properties de compilation de la séance 1 (version de Java), et ajoutez la dépendance JUnit :
 
@@ -65,19 +65,19 @@ L'interface [`BlacklistService`](src/main/java/blacklist/BlacklistService.java) 
 Astuces :
 
 1. La vérification URL/domaine peut s'écrire en une ligne avec les streams.
-2. Contrairement à `QueryImpl`, l'implémentation reste publique : elle est instanciée hors de son package (dans le `main`, puis par l'injecteur à la Question 7).
+2. Contrairement à `HttpServiceImpl`, l'implémentation reste publique : elle est instanciée hors de son package (dans le `main`, puis par l'injecteur à la Question 7).
 
 Les tests de [`BlacklistServiceTest`](src/test/java/blacklist/BlacklistServiceTest.java) couvrent les Questions 1 et 2.
 
 **Question 3** :
-Injectez le `BlacklistService` dans [`ProxyServer`](src/main/java/server/ProxyServer.java) par le constructeur, comme pour la `QueryFactory` en séance 1. Avant d'envoyer une requête, le serveur vérifie la query : si elle est blacklistée, il affiche `Domaine bloqué : <url>` en console et n'envoie rien.
+Injectez le `BlacklistService` dans [`ProxyServer`](src/main/java/server/ProxyServer.java) par le constructeur, comme pour la `HttpServiceFactory` en séance 1. Avant d'envoyer une requête, `traiter` vérifie la query : si elle est blacklistée, elle renvoie le texte `Domaine bloqué : <url>` sans rien envoyer.
 
 Vérifiez manuellement : `https://google.be/` doit être bloquée, `https://openjdk.org/` doit passer. Modifiez ensuite le fichier `.properties` et relancez l'application **sans recompiler** : le nouveau filtrage s'applique.
 
 ### Injection par setter
 
 **Question 4** :
-Remplacez l'injection par constructeur par une injection **par setter**, pour les deux dépendances de `ProxyServer` (`QueryFactory` et `BlacklistService`) : supprimez le constructeur, ajoutez un setter public par dépendance, et adaptez le `main` (créer le `ProxyServer` sans paramètre, injecter via les setters, puis appeler `startServer`).
+Remplacez l'injection par constructeur par une injection **par setter**, pour les deux dépendances de `ProxyServer` (`HttpServiceFactory` et `BlacklistService`) : supprimez le constructeur, ajoutez un setter public par dépendance, et adaptez le `main` (créer le `ProxyServer` sans paramètre, injecter via les setters, puis appeler `startServer`).
 
 Critère de réussite : le comportement est identique à la version par constructeur, et aucune implémentation (`new ...Impl()`) n'est créée dans le package `server`.
 
@@ -102,28 +102,33 @@ proxyServer.startServer();
 
 Plus aucun `new` d'implémentation dans le `main` : c'est l'annotation qui désigne l'implémentation, et l'injecteur qui assemble — le principe des conteneurs IoC comme Spring, en miniature. Vérifiez manuellement en console, comme aux Questions 3 et 4 : le filtrage de la blacklist fonctionne toujours.
 
+**Question 8** :
+L'injection automatique a un prix. Avec ce `ProxyServer` — des champs privés, sans constructeur à paramètres ni setter —, comment le test `ProxyServerTest` de la séance 1 pourrait-il encore lui donner un mock de `HttpService` ?
+
+Réponse dans [`12B_reponses-observations.md`](12B_reponses-observations.md).
+
 ## Parties optionnelles
 
 ### Javadoc
 
-**Question 8** :
-Documentez avec des commentaires Javadoc (`/** ... */`, tags `@param`, `@return`) les interfaces du package `domaine` (`Query`, `QueryFactory`), leurs méthodes et l'énuméré `QueryMethod`. Syntaxe détaillée : [spécification des commentaires Javadoc](https://docs.oracle.com/en/java/javase/17/docs/specs/javadoc/doc-comment-spec.html)
-
 **Question 9** :
-Générez la documentation HTML dans IntelliJ : menu Tools → Generate JavaDoc, avec un dossier `doc` (à créer dans le projet) comme output directory. Aucun warning ne doit concerner les interfaces du package `domaine`. Ouvrez `doc/index.html` dans un navigateur.
+Documentez avec des commentaires Javadoc (`/** ... */`, tags `@param`, `@return`) les interfaces du package `http` (`HttpService`, `HttpServiceFactory`), leurs méthodes et l'énuméré `QueryMethod` (package `domaine`). Syntaxe détaillée : [spécification des commentaires Javadoc](https://docs.oracle.com/en/java/javase/17/docs/specs/javadoc/doc-comment-spec.html)
+
+**Question 10** :
+Générez la documentation HTML dans IntelliJ : menu Tools → Generate JavaDoc, avec un dossier `doc` (à créer dans le projet) comme output directory. Aucun warning ne doit concerner les interfaces du package `http`. Ouvrez `doc/index.html` dans un navigateur.
 
 Remarques sur la documentation générée :
 
-1. `QueryImpl` n'y apparaît pas : elle est package-friendly — l'encapsulation cache les implémentations internes.
-2. `QueryFactoryImpl` et `BlacklistServiceImpl` y apparaissent : elles sont publiques.
+1. `HttpServiceImpl` n'y apparaît pas : elle est package-friendly — l'encapsulation cache les implémentations internes.
+2. `HttpServiceFactoryImpl` et `BlacklistServiceImpl` y apparaissent : elles sont publiques.
 3. La Javadoc des implémentations est reprise depuis les interfaces : inutile de redocumenter, sauf pour ajouter des détails techniques.
 
 ### Packaging
 
-**Question 10** :
+**Question 11** :
 Créez un JAR exécutable avec IntelliJ en suivant ce tutoriel : https://www.jetbrains.com/guide/java/tutorials/hello-world/packaging-the-application/ — puis exécutez-le dans un terminal avec `java -jar <votre-jar>.jar`. L'application ne démarre pas : `blacklist.properties` est introuvable — il doit se trouver dans le même dossier que le JAR. Copiez-le à côté du JAR et relancez.
 
-**Question 11** :
+**Question 12** :
 Le JAR IntelliJ demande des clics : inutilisable dans un pipeline CI/CD. Automatisez le build avec Maven en ajoutant le plugin `maven-assembly-plugin` dans le `pom.xml` (remplacez `fully.qualified.MainClass` par la référence complète de votre classe `Main` — clic droit sur la classe → Copy Path/Reference… → Copy Reference) :
 
 ```xml

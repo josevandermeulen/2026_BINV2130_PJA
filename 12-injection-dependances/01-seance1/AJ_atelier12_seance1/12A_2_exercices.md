@@ -2,16 +2,17 @@
 
 ## Objectif
 
-L'objectif de cet atelier est de mettre en pratique le pattern **Factory** et l'**injection de dépendances** pour éliminer les dépendances concrètes d'une application réaliste : un proxy web en console, construit de zéro dans un projet Maven. Les requêtes HTTP y sont envoyées de manière asynchrone — une simple mise en pratique de l'atelier 9, plus rien de nouveau sur ce plan.
+L'objectif de cet atelier est de découper une application qui fonctionne, mais qui mélange tout, pour la rendre **testable** : séparation des préoccupations, interface, pattern **Factory** et **injection de dépendances**. L'application est un proxy web en console, fournie tout entière dans un seul `main`. L'atelier se termine par ce que tout ce travail rend possible : tester le proxy **sans réseau**, en remplaçant le service HTTP par un mock.
 
 ## Concepts
 
-1. Factory
-2. Injection de dépendances
+1. Séparation des préoccupations
+2. Objets valeurs et services
 3. Interfaces et dépendances concrètes
-4. Classes internes (énuméré interne)
-5. Requêtes HTTP (`HttpClient`)
-6. Proxy
+4. Factory
+5. Injection de dépendances par constructeur
+6. Mocks (Mockito)
+7. Proxy
 
 ## Vidéos
 
@@ -24,9 +25,9 @@ L'objectif de cet atelier est de mettre en pratique le pattern **Factory** et l'
 
 ### Introduction
 
-Nous allons aujourd'hui programmer un **proxy web** en version simplifiée — le rôle d'un proxy et son schéma sont expliqués dans la [théorie](12A_1_theorie.md). Nous allons uniquement programmer la partie « Proxy → Poste B » telle que sur le schéma de la théorie, et nous allons faire une interface en console (`System.in`) pour dialoguer avec notre proxy.
+Nous travaillons aujourd'hui sur un **proxy web** en version simplifiée — le rôle d'un proxy et son schéma sont expliqués dans la [théorie](12A_1_theorie.md). Seule la partie « Proxy → Poste B » du schéma de la théorie est programmée, avec une interface en console (`System.in`) pour dialoguer avec le proxy.
 
-Voici le flux global de notre application :
+Voici le flux global de l'application :
 
 1. On démarre l'application, une console est disponible et nous demande quel site on veut visiter ;
 2. On écrit dans la console l'adresse du site, par exemple : https://openjdk.org/ ;
@@ -38,99 +39,83 @@ Ce flux est représenté ci-dessous :
 
 ![Flux de l'application](03_images/12A_4_flux_application.png)
 
-Une fois l'application fonctionnelle, l'essentiel de l'atelier commence : identifier ses dépendances concrètes, et les éliminer avec une factory puis l'injection de dépendances.
+Ce proxy existe déjà : la classe [`Main`](src/main/java/main/Main.java) (package `main`) le contient en entier. Il fonctionne, mais tout y est mélangé, et il est impossible de le tester sans réseau. L'atelier le découpe pas à pas, **sans changer son comportement** : à chaque étape, l'application doit fonctionner comme au départ.
 
 ### Consignes
 
-Contrairement aux ateliers précédents, aucun code de départ n'est fourni : vous construisez le projet de zéro (c'est aussi l'occasion de vérifier que vous savez créer un projet Maven sans filet). Dans IntelliJ, créez un nouveau Projet **Maven** nommé `AJ_atelier12_seance1`, avec `be.vinci` comme *GroupId* (voir le [tutoriel Maven](../../../05-mocks/02-seance2/AJ_atelier05_seance2/05B_3_tutoriel-maven.md) si besoin). Vos sources vont uniquement dans `src/main/java`.
+Dans IntelliJ, créez un nouveau Projet **Maven** nommé `AJ_atelier12_seance1`, avec `be.vinci` comme *GroupId*. Remplacez son `pom.xml` par le [`pom.xml`](pom.xml) fourni (Java 17, JUnit et Mockito), puis récupérez la classe `Main` en conservant son package. Après chaque modification du `pom.xml` : clic droit sur le projet → Maven → *Reload project*.
 
-Ne passez pas plus de 15 minutes sur cette mise en place : si votre projet ne compile toujours pas, comparez votre `pom.xml` au [`pom.xml`](pom.xml) fourni dans `AJ_atelier12_seance1/` (ou remplacez-le par celui-là) et passez à la suite — l'objectif de l'atelier est l'injection de dépendances, pas la configuration Maven.
+Toutes les classes que vous créez vont dans `src/main/java`, dans les packages indiqués ; les tests de la fin de l'atelier vont dans `src/test/java`.
 
-Si Maven configure une vieille version de Java, ajoutez dans le `pom.xml`, dans la balise `project`, les properties suivantes (avec la version de Java installée sur votre machine) :
-
-```xml
-<properties>
-    <maven.compiler.source>17</maven.compiler.source>
-    <maven.compiler.target>17</maven.compiler.target>
-</properties>
-```
-
-Après chaque modification du `pom.xml` : clic droit sur le projet → Maven → *Reload project*. En cas de souci, vérifiez dans *Project Structure* que la version de Java correspond à celle du `pom.xml`.
-
-### Requête HTTP
+### Point de départ
 
 **Question 1** :
 
 ✏️ *A corriger au tableau*
 
-Maintenant que notre projet est prêt, utilisez la [documentation du HTTP Client](https://openjdk.org/groups/net/httpclient/intro.html) pour faire une requête GET vers l'URL https://openjdk.org/ et afficher le status code ainsi que le HTML. Veuillez bien faire attention à utiliser la version asynchrone de l'envoi de requêtes présentée dans la documentation (`sendAsync` — vous connaissez les `CompletableFuture` depuis l'atelier 9). Ceci nous permettra de vérifier que nous arrivons à faire des requêtes web et récupérer les informations que nous voulons.
-
-Écrivez votre code dans une classe `Main` dans un package `main`.
-
-Remarquez l'utilisation d'une factory `newHttpClient` pour obtenir une instance de `HttpClient`. Si vous n'avez pas compris qu'il s'agit d'une factory, n'hésitez pas à demander des explications aux professeurs.
-
-Astuces :
-
-1. C'est important de mettre toujours le protocole dans l'URL de la requête : `openjdk.org` ne fonctionne pas, alors que `https://openjdk.org/` fonctionne.
-
-### Lecture au clavier
+Lancez le `Main` fourni et visitez https://openjdk.org/, puis `openjdk.org` (sans protocole). Lisez ensuite son code : quelles sont les responsabilités qu'il mélange ?
 
 **Question 2** :
-Modifiez votre code pour lire au clavier l'adresse à laquelle doit être faite la requête web.
+Pourquoi est-il impossible d'écrire un test unitaire de ce proxy, par exemple pour vérifier le message affiché quand le réseau est coupé ?
 
-Pour rappel, voici comment lire au clavier :
+Réponses aux Questions 1, 2 et 14 dans [`12A_reponses-observations.md`](12A_reponses-observations.md).
 
-```java
-Scanner scanner = new Scanner(System.in);
-String url = scanner.nextLine();
-```
-
-Utilisez un try-with-resources pour ne pas oublier de fermer le scanner.
-
-### Domaine et architecture
-
-Comme nous avons maintenant la certitude de pouvoir faire les requêtes web correctement, et de lire au clavier les URL, structurons notre application.
+### Séparation des préoccupations
 
 **Question 3** :
-Créez une classe `Query` dans le package `domaine`. Cette classe contient 2 attributs :
-
-1. l'URL de la requête (`String`) ;
-2. la "HTTP method" (GET, POST) de type `QueryMethod` (classe interne énuméré).
-
-Dotez-la de ses getters et setters : ce sont eux que l'interface extraite à la Question 6 reprendra, et la factory de la Question 7 en aura besoin.
+Créez une classe `Query` dans le package `domaine`. Elle contient deux attributs `final` : l'URL de la requête (`String`) et la « HTTP method » (GET, POST), de type `QueryMethod` — un énuméré interne à `Query`. Dotez-la d'un constructeur qui reçoit les deux valeurs, et de ses getters. Pas de setter : une requête ne change pas une fois créée.
 
 **Question 4** :
-Créez une classe `QueryHandler` dans le package `server` qui possède un attribut de type `Query`. Cette classe s'occupe de faire la requête avec le `HttpClient`, et écrire la réponse à l'écran lors de l'appel de la fonction `sendQueryAndPrintResponse`. Cette fonction envoie la requête avec `sendAsync` et renvoie une `CompletableFuture<Void>`, comme à l'atelier 9 : une requête réseau est lente, on ne bloque pas le thread principal en l'attendant.
-
-Remarque : pour simplifier, le `QueryHandler` ne gère que des query avec la méthode GET.
+Créez de même une classe `Reponse` dans le package `domaine`, avec deux attributs `final` : le status code (`int`) et le contenu (`String`), un constructeur et les getters.
 
 **Question 5** :
-Créez une classe `ProxyServer` dans le package `server` qui va s'occuper de lire au clavier, créer les `Query` et démarrer les `QueryHandler`. Ce comportement est implémenté dans une méthode `startServer`. N'hésitez pas à faire une boucle infinie de type `while (true) { }` pour lire indéfiniment au clavier, tant que l'application est lancée.
-
-Enfin, la méthode `main` de la classe `Main` ne s'occupe maintenant plus que de créer un `ProxyServer`, et appeler sa méthode `startServer`.
-
-Vérifiez que votre projet fonctionne correctement.
-
-### Factory
-
-Maintenant que nous avons une application fonctionnelle et bien structurée, appliquons les concepts vus dans la théorie. On observe une dépendance concrète très forte entre les classes du package `server`, et la classe `Query` : chaque `new Query(...)` lie le serveur à cette implémentation précise.
+Créez une classe `HttpService` dans le package `http`, avec une méthode `envoyer` qui reçoit une `Query` et renvoie une `CompletableFuture<Reponse>`. Déplacez-y le code du `main` qui construit la requête et l'envoie avec `sendAsync` ; le `HttpClient` devient un attribut, créé une seule fois. Si la requête ne peut pas être construite (URL sans protocole), `envoyer` renvoie une future en échec (`CompletableFuture.failedFuture`) au lieu de lever l'exception. Pour simplifier, seule la méthode GET est gérée : une autre méthode donne aussi une future en échec.
 
 **Question 6** :
-Pour rendre notre code indépendant aux changements, divisons la classe `Query` en une interface `Query` et une classe `QueryImpl`. Pour cela, renommez votre classe `Query` en `QueryImpl`, et utilisez l'outil « Refactor → Extract interface » que vous trouverez en cliquant droit sur la classe `QueryImpl`.
-
-Remarque : résolvez le problème de visibilité de la classe interne énuméré `QueryMethod`.
+Créez une classe `ProxyServer` dans le package `server`, avec un attribut de type `HttpService` (créé avec `new` pour l'instant) et une méthode `traiter` qui reçoit l'URL tapée et renvoie une `CompletableFuture<String>` : le texte à afficher. `traiter` crée la `Query` (méthode GET), l'envoie avec le `HttpService`, et transforme la `Reponse` en texte — le status code, un retour à la ligne, puis le contenu. Si la future est en échec, le texte est `Erreur : requête impossible vers <url>`.
 
 **Question 7** :
-Le package `server` fait encore des `new QueryImpl(...)`. Créez une factory dans le package `domaine` — une interface `QueryFactory` avec une méthode `getQuery`, et son implémentation `QueryFactoryImpl`, comme dans la théorie —, et utilisez-la dans le package `server` au lieu du `new` (dépendance concrète). Une fois la factory en place, plus rien hors du package `domaine` ne référence `QueryImpl` : changez sa visibilité en « package-friendly » — comme le montre la théorie, seule l'implémentation de la factory la connaît encore.
+Ajoutez à `ProxyServer` une méthode `startServer` qui contient la boucle de lecture au clavier : pour chaque URL lue, elle appelle `traiter` et affiche le texte dès qu'il arrive (`thenAccept`). Le `main` ne fait plus que créer le `ProxyServer` et appeler `startServer`.
 
-Remarque : la factory renvoie des objets « vides », et l'utilisateur de l'objet peut l'initialiser avec les setters.
+Vérifiez que l'application se comporte exactement comme à la Question 1.
+
+### Interface et factory
+
+`Query` et `Reponse` sont des **objets valeurs** : ils portent des données, ne font rien, et les créer avec `new` partout ne pose aucun problème. `HttpService`, lui, est un **service** : il agit, il dépend du réseau, et c'est lui qu'on voudra remplacer. Or `ProxyServer` fait `new HttpService()` : une dépendance concrète.
+
+**Question 8** :
+Renommez la classe `HttpService` en `HttpServiceImpl`, puis utilisez l'outil « Refactor → Extract interface » (clic droit sur la classe `HttpServiceImpl`) pour en extraire une interface `HttpService`. Dans `ProxyServer`, l'attribut est désormais de type `HttpService` (l'interface).
+
+**Question 9** :
+`ProxyServer` fait encore `new HttpServiceImpl()`. Créez une factory dans le package `http` — une interface `HttpServiceFactory` avec une méthode `getHttpService`, et son implémentation `HttpServiceFactoryImpl`, comme dans la théorie — et utilisez-la dans `ProxyServer` au lieu du `new`. L'implémentation de la factory garde un seul `HttpServiceImpl` (donc un seul `HttpClient`) et le renvoie à chaque appel. Une fois la factory en place, plus rien hors du package `http` ne référence `HttpServiceImpl` : changez sa visibilité en « package-friendly ».
 
 ### Injection de dépendances
 
-**Question 8** :
-Reste un dernier `new` suspect : celui de la factory elle-même, dans le package `server`. Mettez en place l'injection de dépendances par le constructeur, telle que vue dans la théorie, pour la `QueryFactory` : dans `ProxyServer`, remplacez la création de la factory par un attribut `final` initialisé via un paramètre du constructeur, puis adaptez le `main` — c'est lui, le point d'entrée, qui crée l'implémentation concrète et l'injecte dans le `ProxyServer`. La théorie montre ce mécanisme pas à pas.
+**Question 10** :
 
-Critère de réussite : plus aucun `new` d'une classe du package `domaine` en dehors du `main` et de la factory, et l'application fonctionne comme avant.
+✏️ *A corriger au tableau*
+
+Reste un dernier `new` suspect : celui de la factory elle-même, dans `ProxyServer`. Mettez en place l'injection de dépendances par le constructeur, telle que vue dans la théorie : dans `ProxyServer`, remplacez la création de la factory par un attribut `final` initialisé via un paramètre du constructeur, puis adaptez le `main` — c'est lui, le point d'entrée, qui crée l'implémentation concrète et l'injecte dans le `ProxyServer`.
+
+Critère de réussite : plus aucun `new` d'une classe du package `http` en dehors du `main` et de la factory, et l'application fonctionne comme avant.
+
+### Tester sans réseau
+
+Le découpage a un bénéfice immédiat : `ProxyServer` reçoit sa dépendance, on peut donc lui en donner une fausse. Créez une classe de test `ProxyServerTest` dans le package `server` de `src/test/java`. Dans un `@BeforeEach`, créez un mock de `HttpService` avec Mockito (atelier 5), et un `ProxyServer` à qui vous injectez une factory qui renvoie ce mock. `HttpServiceFactory` n'ayant qu'une méthode, une lambda suffit : `() -> httpService`. Chaque test appelle `traiter`, puis `join` sur la future renvoyée.
+
+**Question 11** :
+Écrivez un test qui vérifie la mise en forme : le mock renvoie une future déjà complétée (`CompletableFuture.completedFuture`) par une `Reponse` de status 200 et de contenu `<html>Bonjour</html>`, et `traiter` doit produire `200`, un retour à la ligne, puis `<html>Bonjour</html>`.
+
+**Question 12** :
+Écrivez un test qui vérifie, avec `verify` et `argThat`, que la `Query` passée au `HttpService` porte bien l'URL demandée et la méthode GET.
+
+Astuce : `ArgumentMatchers.argThat` reçoit une lambda qui teste l'argument reçu par le mock — `verify(httpService).envoyer(argThat(query -> ...))` échoue si `envoyer` n'a pas été appelée avec une `Query` qui satisfait la condition.
+
+**Question 13** :
+Écrivez un test qui simule une panne réseau : le mock renvoie une future en échec (`CompletableFuture.failedFuture(new IOException("réseau coupé"))`), et `traiter` doit produire le message d'erreur de la Question 6.
+
+**Question 14** :
+Coupez votre connexion réseau et relancez les trois tests. Que constatez-vous ? Qu'est-ce qui, dans le découpage de l'atelier, l'a rendu possible ?
 
 ---
 

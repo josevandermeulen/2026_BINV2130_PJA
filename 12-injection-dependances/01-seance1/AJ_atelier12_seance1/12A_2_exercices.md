@@ -63,16 +63,16 @@ Réponses aux Questions 1, 2 et 14 dans [`12A_reponses-observations.md`](12A_rep
 ### Séparation des préoccupations
 
 **Question 3** :
-Créez une classe `Query` dans le package `domaine`. Elle contient deux attributs `final` : l'URL de la requête (`String`) et la « HTTP method » (GET, POST), de type `QueryMethod` — un énuméré interne à `Query`. Dotez-la d'un constructeur qui reçoit les deux valeurs, et de ses getters. Pas de setter : une requête ne change pas une fois créée.
+Ajoutez un package `domaine` (à côté de `main`), et créez-y une classe `Query`. Elle contient deux attributs `final` : l'URL de la requête (`String`) et la « HTTP method » (GET, POST), de type `QueryMethod` — un énuméré interne à `Query`. Dotez-la d'un constructeur qui reçoit les deux valeurs, et de ses getters. Pas de setter : une requête ne change pas une fois créée.
 
 **Question 4** :
 Créez de même une classe `Reponse` dans le package `domaine`, avec deux attributs `final` : le status code (`int`) et le contenu (`String`), un constructeur et les getters.
 
 **Question 5** :
-Créez une classe `HttpService` dans le package `http`, avec une méthode `envoyer` qui reçoit une `Query` et renvoie une `CompletableFuture<Reponse>`. Déplacez-y le code du `main` qui construit la requête et l'envoie avec `sendAsync` ; le `HttpClient` devient un attribut, créé une seule fois. Si la requête ne peut pas être construite (URL sans protocole), `envoyer` renvoie une future en échec (`CompletableFuture.failedFuture`) au lieu de lever l'exception. Pour simplifier, seule la méthode GET est gérée : une autre méthode donne aussi une future en échec.
+Ajoutez un package `http`, et créez-y une classe `HttpService`, avec une méthode `envoyer` qui reçoit une `Query` et renvoie une `CompletableFuture<Reponse>`. Déplacez-y le code du `main` qui construit la requête et l'envoie avec `sendAsync` ; le `HttpClient` devient un attribut, créé une seule fois. Si la requête ne peut pas être construite (URL sans protocole), `envoyer` renvoie une future en échec (`CompletableFuture.failedFuture`) au lieu de lever l'exception. Pour simplifier, seule la méthode GET est gérée : une autre méthode donne aussi une future en échec.
 
 **Question 6** :
-Créez une classe `ProxyServer` dans le package `server`, avec un attribut de type `HttpService` (créé avec `new` pour l'instant) et une méthode `traiter` qui reçoit l'URL tapée et renvoie une `CompletableFuture<String>` : le texte à afficher. `traiter` crée la `Query` (méthode GET), l'envoie avec le `HttpService`, et transforme la `Reponse` en texte — le status code, un retour à la ligne, puis le contenu. Si la future est en échec, le texte est `Erreur : requête impossible vers <url>`.
+Ajoutez un package `server`, et créez-y une classe `ProxyServer`, avec un attribut de type `HttpService` (créé avec `new` pour l'instant) et une méthode `traiter` qui reçoit l'URL tapée et renvoie une `CompletableFuture<String>` : le texte à afficher. `traiter` crée la `Query` (méthode GET), l'envoie avec le `HttpService`, et transforme la `Reponse` en texte — le status code, un retour à la ligne, puis le contenu. Si la future est en échec, le texte est `Erreur : requête impossible vers <url>`.
 
 **Question 7** :
 Ajoutez à `ProxyServer` une méthode `startServer` qui contient la boucle de lecture au clavier : pour chaque URL lue, elle appelle `traiter` et affiche le texte dès qu'il arrive (`thenAccept`). Le `main` ne fait plus que créer le `ProxyServer` et appeler `startServer`.

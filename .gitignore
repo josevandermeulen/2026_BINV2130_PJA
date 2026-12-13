@@ -43,3 +43,8 @@ _revision-programme/BINV2140/
 # Données nominatives (aménagements d'examen, listes d'étudiants…) : jamais
 # versionnées ni synchronisées vers le dépôt public.
 /_prive/
+
+# Archive complète de l'examen d'entraînement (machine d'examen simulée, 32 Mo) :
+# reconstruite par construire_zip.py, jamais versionnée. L'archive étudiante
+# BINV2130_examen_janvier_entrainement.zip, elle, est versionnée et publiée.
+13-examen-janvier/entrainement/*_complet.zip

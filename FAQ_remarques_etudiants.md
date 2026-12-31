@@ -40,3 +40,22 @@ La seule contrainte concernant `this(...)` est qu'il doit être la première ins
 > **Remarque (Java 25)** : depuis Java 25 (JEP 513, *Flexible Constructor Bodies*), un constructeur peut contenir des instructions *avant* l'appel à `this(...)` ou `super(...)` — par exemple valider un argument —, tant qu'elles n'utilisent pas `this`.
 
 Ce qui peut éventuellement prêter à confusion, c'est que dans certains langages ou certains contextes, l'ordre de déclaration peut avoir son importance. Ce n'est pas le cas ici en Java, à l'intérieur d'une classe.
+
+## Remarque 2
+
+- **Date :** 28/12/2026
+- **Fichier concerné :** aucun en particulier, accès au [dépôt GitHub du cours](https://github.com/josevandermeulen/2026_BINV2130_PJA)
+
+> Ça fait maintenant 2 semaines que je n'ai pas accès aux liens GitHub du cours (erreur 500).
+
+**Réponse**
+
+Nous avons testé le 31/12/2026, sans être connectés à un compte GitHub, toutes les fiches et tous les dossiers du dépôt : les 260 pages s'ouvrent normalement. Nous n'avons donc pas pu reproduire l'erreur.
+
+Une erreur 500 est renvoyée par un serveur, pas par le contenu du cours. Si vous la rencontrez, essayez dans cet ordre :
+
+1. Ouvrez le lien dans une **fenêtre de navigation privée**. Le dépôt est public : aucun compte GitHub n'est nécessaire. Si la page s'affiche, le problème vient de votre session ou de votre navigateur : déconnectez-vous de GitHub, supprimez les cookies de `github.com`, puis reconnectez-vous.
+2. Essayez avec **un autre navigateur**, puis avec **un autre réseau** (le partage de connexion de votre téléphone, par exemple).
+3. Passez-vous du site : si vous avez déjà cloné le dépôt, un `git pull` suffit pour récupérer les dernières fiches. Sinon, téléchargez [l'archive ZIP du dépôt](https://github.com/josevandermeulen/2026_BINV2130_PJA/archive/refs/heads/main.zip).
+
+Si l'erreur persiste, envoyez-nous l'adresse exacte du lien, l'endroit où vous avez cliqué (mooVin, une fiche, un mail…) et une capture d'écran.
